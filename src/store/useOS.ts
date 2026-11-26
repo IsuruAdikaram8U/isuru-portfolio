@@ -5,7 +5,7 @@ export type VisitorMode = "recruiter" | "developer" | "explorer";
 export type Theme = "dark" | "light";
 
 /** Key used in localStorage. The theme script in layout.tsx reads the same key. */
-export const OS_STORAGE_KEY = "isuruos";
+export const OS_STORAGE_KEY = "isuru-portfolio";
 
 type OSState = {
   /** Who is visiting (chosen in the intro). null until chosen. */

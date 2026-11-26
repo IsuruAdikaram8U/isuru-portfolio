@@ -10,7 +10,7 @@ const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], weight: ["600", "700"]
 const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["600", "700"], variable: "--font-tamil", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Isuru Adikaram · IsuruOS",
+  title: "Isuru Adikaram · Portfolio",
   description: "Portfolio of Isuru Adikaram, full-stack and backend developer at the University of Moratuwa.",
 };
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  * <html data-theme="...">, so the page never flashes in the wrong colours.
  * It reads the same localStorage key as the zustand store (src/store/useOS.ts).
  */
-const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem("isuruos")||"null");var t=s&&s.state&&s.state.theme;if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem("isuru-portfolio")||"null");var t=s&&s.state&&s.state.theme;if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =========================================================
-   IsuruOS design tokens (see docs/DESIGN.md)
+   Isuru Portfolio design tokens (see docs/DESIGN.md)
    Dark is the default. The inline script in layout.tsx sets
    data-theme="dark" | "light" on <html> before first paint.
    ========================================================= */
