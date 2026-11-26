@@ -73,17 +73,20 @@ export type SkillGroup = {
   items: SkillItem[];
 };
 
+export type Photo = { src: string; alt: string };
+
 export type Competition = {
   id: string;
-  title: string;          // "Champion – CodeSplash'26"
-  short: string;          // label that fits inside a heap node
   result: "Champion" | "Finalist" | "Semi-Finalist" | "Top 20" | "Top 30";
   teamLead: boolean;
   event: string;
   organiser: string;
   category: string;
   year: number;
-  priority: number;       // max-heap key. Suggested values; Isuru can change them.
+  project?: string;       // id of a project in `projects` that was built for this event
+  /** event photos: /images/competitions/<id>-1.webp, -2.webp … The first one is shown on the card;
+   *  clicking it opens all of them. Empty = the card shows a "photo coming soon" slot. */
+  photos: Photo[];
 };
 
 export type Certification = { id: string; title: string; issuer: string; verifyUrl?: string; priority: number };
@@ -337,17 +340,15 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
-/* ---------- awards (max-heap) ---------- */
-// The tab "Competitions" has exactly 7 items, which fills a 3-level heap perfectly.
-// Insertion order below = chronological, so heapify() has real work to do on screen.
+/* ---------- achievements (podium tiers, best result first; from the CV) ---------- */
 export const competitions: Competition[] = [
-  { id: "coderush", title: "Top 20 – CodeRush 2024", short: "CodeRush · Top 20", result: "Top 20", teamLead: false, event: "CodeRush", organiser: "INTECS, University of Moratuwa", category: "Hackathon & Coding Competition", year: 2024, priority: 70 },
-  { id: "devthon", title: "Semi-Finalist – Devthon 3.0", short: "Devthon 3.0 · SF", result: "Semi-Finalist", teamLead: false, event: "Devthon 3.0", organiser: "University of Moratuwa", category: "Web Development Competition", year: 2026, priority: 78 },
-  { id: "genzipher", title: "Top 30 – GenZipher 1.0", short: "GenZipher · Top 30", result: "Top 30", teamLead: false, event: "GenZipher 1.0", organiser: "University of Colombo School of Computing (UCSC)", category: "CTF & Development Hackathon", year: 2026, priority: 65 },
-  { id: "codesplash", title: "Champion – CodeSplash'26", short: "CodeSplash'26 · Champion", result: "Champion", teamLead: false, event: "CodeSplash'26", organiser: "Computer Science Students' Association, University of Kelaniya", category: "Hackathon & Web Development", year: 2026, priority: 100 },
-  { id: "hackx", title: "Semi-Finalist & Team Lead – hackX 11.0", short: "hackX 11.0 · SF · Lead", result: "Semi-Finalist", teamLead: true, event: "hackX 11.0", organiser: "Industrial Management Science Students' Association, University of Kelaniya", category: "Inter-University Startup Challenge", year: 2026, priority: 80 },
-  { id: "jpura", title: "Finalist & Team Lead – J'PuraXtreme 3.0", short: "J'PuraXtreme · Finalist", result: "Finalist", teamLead: true, event: "J'PuraXtreme 3.0", organiser: "IEEE Computer Society SBC, University of Sri Jayewardenepura", category: "Inter-University Coding Competition", year: 2026, priority: 90 },
-  { id: "coderally", title: "Finalist & Team Lead – CodeRally 7.0", short: "CodeRally 7.0 · Finalist", result: "Finalist", teamLead: true, event: "CodeRally 7.0", organiser: "IEEE Computer Society SBC, Informatics Institute of Technology (IIT)", category: "Hackathon & Coding Competition", year: 2026, priority: 88 },
+  { id: "codesplash", result: "Champion", teamLead: false, event: "CodeSplash'26", organiser: "Computer Science Students' Association, University of Kelaniya", category: "Hackathon & Web Development", year: 2026, photos: [] },
+  { id: "jpura", result: "Finalist", teamLead: true, event: "J'PuraXtreme 3.0", organiser: "IEEE Computer Society SBC, University of Sri Jayewardenepura", category: "Inter-University Coding Competition", year: 2026, photos: [] },
+  { id: "coderally", result: "Finalist", teamLead: true, event: "CodeRally 7.0", organiser: "IEEE Computer Society SBC, Informatics Institute of Technology (IIT)", category: "Hackathon & Coding Competition", year: 2026, photos: [] },
+  { id: "hackx", result: "Semi-Finalist", teamLead: true, event: "hackX 11.0", organiser: "Industrial Management Science Students' Association, University of Kelaniya", category: "Inter-University Startup Challenge", year: 2026, photos: [] },
+  { id: "devthon", result: "Semi-Finalist", teamLead: false, event: "Devthon 3.0", organiser: "University of Moratuwa", category: "Web Development Competition", year: 2026, project: "agrosense", photos: [] },
+  { id: "coderush", result: "Top 20", teamLead: false, event: "CodeRush", organiser: "INTECS, University of Moratuwa", category: "Hackathon & Coding Competition", year: 2024, photos: [] },
+  { id: "genzipher", result: "Top 30", teamLead: false, event: "GenZipher 1.0", organiser: "University of Colombo School of Computing (UCSC)", category: "CTF & Development Hackathon", year: 2026, photos: [] },
 ];
 // Wording matters: "AWS Cloud Practitioner Essentials" is a course, NOT the "AWS Certified Cloud Practitioner" exam.
 export const certifications: Certification[] = [
