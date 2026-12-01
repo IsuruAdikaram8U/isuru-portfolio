@@ -136,9 +136,13 @@
   height: 100%;
   object-fit: contain;
 }
-/* black logos (GitHub, Next.js, ...) shown in white, like on dark backgrounds */
+/* black logos (GitHub, Django, ...) shown in white, like on dark backgrounds */
 .ios-tech-light {
   --lf: brightness(0) invert(0.92);
+}
+/* dark-on-light circle logos (Next.js) swap black & white so the inner mark stays crisp */
+.ios-tech-invert {
+  --lf: invert(0.92);
 }
 /* near: bright, with a soft glow */
 .ios-depth-0 {

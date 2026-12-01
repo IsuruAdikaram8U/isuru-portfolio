@@ -27,25 +27,27 @@ type Item = {
   file?: string;
   icon?: SimpleIcon;
   light?: boolean;
+  /** dark-on-light circle logos (e.g. Next.js) that should invert rather than flatten to solid white */
+  invert?: boolean;
 };
 
 const ICONS: Item[] = [
   // top band
-  { name: "React", file: "react", x: 60, y: 13, mx: 34, my: 11, size: 46, depth: 0 },
-  { name: "Spring Boot", file: "spring", x: 77, y: 8, mx: 71, my: 12, size: 36, depth: 1 },
-  { name: "Docker", file: "docker", x: 91, y: 18, mx: 88, my: 8, size: 50, depth: 0 },
-  { name: "Java", file: "java", x: 70, y: 24, mx: 54, my: 7, size: 36, depth: 1 },
-  { name: "PostgreSQL", file: "postgresql", x: 85, y: 28, mx: 11, my: 44, size: 30, depth: 2 },
+  { name: "React", file: "react", x: 60, y: 13, mx: 30, my: 10, size: 46, depth: 0 },
+  { name: "Spring Boot", file: "spring", x: 77, y: 8, mx: 74, my: 11, size: 36, depth: 1 },
+  { name: "Docker", file: "docker", x: 91, y: 18, mx: 89, my: 8, size: 50, depth: 0 },
+  { name: "Java", file: "java", x: 70, y: 24, mx: 61, my: 7, size: 36, depth: 1 },
+  { name: "PostgreSQL", file: "postgresql", x: 85, y: 28, mx: 10, my: 44, size: 30, depth: 2 },
   {
     name: "Next.js",
     file: "nextjs",
     x: 53,
     y: 23,
-    mx: 44,
-    my: 18,
+    mx: 46,
+    my: 7,
     size: 28,
     depth: 2,
-    light: true,
+    invert: true,
   },
   {
     name: "GitHub Actions",
@@ -56,10 +58,10 @@ const ICONS: Item[] = [
     depth: 2,
   },
   { name: "Postman", file: "postman", x: 67, y: 5, size: 26, depth: 2 },
-  { name: "Python", file: "python", x: 95, y: 6, mx: 21, my: 19, size: 30, depth: 2 },
-  { name: "HTML5", file: "html5", x: 83, y: 16, mx: 83, my: 20, size: 28, depth: 2 },
-  { name: "JavaScript", file: "javascript", x: 74, y: 14, mx: 63, my: 19, size: 24, depth: 2 },
-  { name: "AWS", file: "amazonwebservices", x: 50, y: 14, mx: 14, my: 8, size: 34, depth: 1 },
+  { name: "Python", file: "python", x: 95, y: 6, mx: 11, my: 21, size: 30, depth: 2 },
+  { name: "HTML5", file: "html5", x: 83, y: 16, mx: 89, my: 21, size: 28, depth: 2 },
+  { name: "JavaScript", file: "javascript", x: 74, y: 14, mx: 89, my: 82, size: 24, depth: 2 },
+  { name: "AWS", file: "amazonwebservices", x: 50, y: 14, mx: 13, my: 8, size: 34, depth: 1 },
   { name: "CSS3", file: "css3", x: 64, y: 28, size: 24, depth: 2 },
   { name: "JWT", file: "jwt", x: 97, y: 27, size: 24, depth: 2 },
 
@@ -140,7 +142,7 @@ export default function TechField() {
       {ICONS.map((it, i) => (
         <span
           key={it.name}
-          className={`ios-tech-icon ios-depth-${it.depth}${it.light ? " ios-tech-light" : ""}${it.mx == null ? " ios-m-hide" : ""}`}
+          className={`ios-tech-icon ios-depth-${it.depth}${it.light ? " ios-tech-light" : ""}${it.invert ? " ios-tech-invert" : ""}${it.mx == null ? " ios-m-hide" : ""}`}
           style={
             {
               "--x": `${it.x}%`,

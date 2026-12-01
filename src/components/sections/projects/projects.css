@@ -180,6 +180,7 @@
 /* ---------- right: the card, with two distinct stacked cards peeking out underneath ---------- */
 .pj-pile {
   position: relative;
+  min-width: 0;
   padding-bottom: 34px;
 }
 
@@ -263,9 +264,13 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .pj-shot {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: 16px;
   border: 2px solid var(--line-2);
   background: var(--bg);
@@ -540,6 +545,7 @@
 .pj-body {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding-top: 4px;
 }
 
@@ -759,7 +765,7 @@
   }
 
   .pj-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
     min-height: 0;
     padding: 18px 18px 24px;
