@@ -309,8 +309,8 @@
   }
 
   .ios-portrait canvas {
-    width: min(72vw, 39dvh, 320px);
-    height: min(72vw, 39dvh, 320px);
+    width: min(78vw, 40dvh, 330px);
+    height: min(78vw, 40dvh, 330px);
     mask-image: radial-gradient(
       ellipse 78% 82% at 50% 46%,
       #000 58%,

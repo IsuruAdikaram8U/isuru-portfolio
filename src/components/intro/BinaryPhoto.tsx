@@ -16,14 +16,15 @@ import { hero } from "@/data/profile";
  * 4. After that, a few digits quietly flip between 0 and 1.
  */
 
-const PHOTO = hero.photo.src;
+const PHOTO = encodeURI(hero.photo.src);
 
 /** Digits are thin, so the picture looks darker than the photo. These lift it back:
  *  colour = LIFT + original * GAIN (dark hair stays dark but still visible). */
-const GAIN = 1.12;
-const LIFT = 26;
+const GAIN = 1.15;
+const LIFT = 28;
 
-/** Target number of digit columns across the picture (more = more detail). */
+/** Target number of digit columns across the picture on desktop; scales down cleanly
+ *  on narrow mobile canvases so digits stay crisp, visible, and 60fps. */
 const COLUMNS = 220;
 
 /** Reveal timing (ms): the scan takes SWEEP_MS top to bottom, each digit
@@ -63,7 +64,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
     let builtH = 0;
 
     const img = new Image();
-    img.src = PHOTO;
+    img.decoding = "async";
     // next/font gives JetBrains Mono a generated name; read it from the CSS variable
     const family =
       getComputedStyle(document.documentElement)
@@ -91,12 +92,13 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Scale column density to canvas width so mobile digits stay legible (>= ~4px) and 60fps
+      const cols = Math.round(Math.max(92, Math.min(COLUMNS, W * 0.36)));
       // monospace digits are about 0.6em wide; rows are packed a bit tighter
-      cellW = W / COLUMNS;
+      cellW = W / cols;
       const fontPx = cellW / 0.6;
       cellH = fontPx * 0.82;
       font = `600 ${fontPx}px ${family}`;
-      const cols = COLUMNS;
       const rows = Math.floor(H / cellH);
 
       // shrink the photo to one pixel per cell, then read the colours
@@ -191,30 +193,54 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       drawAll();
     }
 
+    let started = false;
+    const startDrawing = () => {
+      if (cancelled || started || !build()) return;
+      started = true;
+      if (reduce) {
+        drawAll(); // reduced motion: no reveal, no flicker
+        return;
+      }
+      reveal(() => {
+        if (!cancelled) flicker = window.setInterval(flip, FLIP_MS);
+      });
+    };
+
     // on resize, rebuild and show the finished picture straight away
-    // (the browser also reports the size once when watching starts; that report
-    // must not cut the reveal short, so only a real size change rebuilds)
+    // (or start drawing if initial layout had zero size)
     const ro = new ResizeObserver(() => {
-      if (!cells.length) return;
+      if (!img.naturalWidth) return;
+      if (!started) {
+        startDrawing();
+        return;
+      }
       if (canvas.clientWidth === builtW && canvas.clientHeight === builtH)
         return;
       cancelAnimationFrame(raf);
       if (build()) drawAll();
     });
 
-    Promise.all([img.decode(), document.fonts.load(`600 10px ${family}`)])
-      .catch(() => undefined)
+    // Wait for the image independently of font loading so a slow/rejected font never cancels the photo
+    const loadImage = new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Failed to load portrait"));
+      img.src = PHOTO;
+      if (img.complete && img.naturalWidth > 0) resolve();
+    });
+
+    const loadFont = Promise.race([
+      document.fonts?.load(`600 10px ${family}`).catch(() => undefined) ?? Promise.resolve(),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
+    ]);
+
+    loadImage
+      .then(() => loadFont)
       .then(() => {
-        if (cancelled || !build()) return;
+        if (cancelled) return;
         ro.observe(canvas);
-        if (reduce) {
-          drawAll(); // reduced motion: no reveal, no flicker
-          return;
-        }
-        reveal(() => {
-          if (!cancelled) flicker = window.setInterval(flip, FLIP_MS);
-        });
-      });
+        startDrawing();
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
