@@ -1,0 +1,188 @@
+/* =========================================================
+   ScrollToTop: minimalist progress ring + arrow (prefix: st-)
+   ========================================================= */
+
+.st-btn {
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--line-2) 60%, transparent);
+  background: color-mix(in srgb, var(--bg-2) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow:
+    0 14px 36px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  cursor: pointer;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+  transition:
+    opacity 0.35s ease,
+    transform 0.4s var(--ease),
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+:root[data-theme="light"] .st-btn {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  box-shadow:
+    0 10px 28px -12px rgba(17, 20, 27, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.st-btn[data-shown="true"] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: none;
+}
+
+.st-btn[data-shown="true"]:hover {
+  border-color: color-mix(in srgb, var(--line-2) 100%, var(--fg));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  transform: translateY(-2px);
+}
+
+.st-btn[data-shown="true"]:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* ---------- hairline circular scroll progress ring ---------- */
+.st-ring {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.st-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 55%, transparent);
+  stroke-width: 1.5;
+}
+
+.st-fill {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 75%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease;
+}
+
+.st-btn:hover .st-fill,
+.st-btn:focus-visible .st-fill,
+.st-btn[data-bottom="true"] .st-fill {
+  stroke: var(--accent);
+}
+
+/* ---------- center slot: percentage ↔ crisp upward arrow ---------- */
+.st-inner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.st-pct,
+.st-arrow {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.3s var(--ease),
+    opacity 0.22s ease;
+}
+
+.st-pct {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.st-arrow {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateY(110%);
+}
+
+/* Swap percentage -> arrow on hover, keyboard focus, or at page bottom */
+.st-btn:hover .st-pct,
+.st-btn:focus-visible .st-pct,
+.st-btn[data-bottom="true"] .st-pct {
+  opacity: 0;
+  transform: translateY(-110%);
+}
+
+.st-btn:hover .st-arrow,
+.st-btn:focus-visible .st-arrow,
+.st-btn[data-bottom="true"] .st-arrow {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle upward glide when clicked */
+.st-btn[data-going="true"] .st-arrow {
+  animation: st-glide 0.48s var(--ease);
+}
+
+@keyframes st-glide {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-140%);
+    opacity: 0;
+  }
+  46% {
+    transform: translateY(140%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Touch devices have no hover: always show the clean arrow */
+@media (hover: none) {
+  .st-pct {
+    display: none;
+  }
+
+  .st-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .st-btn {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+}
