@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { hero } from "@/data/profile";
 
 /**
  * Isuru's photo, drawn entirely with 0s and 1s in the photo's real colours.
@@ -15,7 +16,7 @@ import { useEffect, useRef } from "react";
  * 4. After that, a few digits quietly flip between 0 and 1.
  */
 
-const PHOTO = "/images/isuru-cutout.webp";
+const PHOTO = hero.photo.src;
 
 /** Digits are thin, so the picture looks darker than the photo. These lift it back:
  *  colour = LIFT + original * GAIN (dark hair stays dark but still visible). */

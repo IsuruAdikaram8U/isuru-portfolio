@@ -28,15 +28,26 @@ export type EducationStop = {
   gpaPath?: { term: string; value: number | null; deansList?: boolean }[];
 };
 
-export type Thread = {
+export type BeyondRole = {
   id: string;
-  label: string;          // "worker-1"
+  category: "Research Lab" | "Volunteering" | "Leadership" | "Exhibition";
   org: string;
   role: string;
-  start: string | null;   // "YYYY-MM"; TODO where null
-  end: string | null;     // "YYYY-MM", or null = ongoing
+  period: string;         // dummy dates until updated
+  location?: string;
+  featured?: boolean;
   summary: string;
-  tags: string[];
+  highlights: string[];
+  accent: string;
+  /** optional event photos: /images/beyond/<id>-1.webp … */
+  photos: Photo[];
+};
+
+export type BeyondInterest = {
+  id: string;
+  title: string;
+  note: string;
+  icon: "music" | "athletics" | "community" | "camera";
 };
 
 /** a technology chip on a project card: logo file in /public/tech, or a glyph when there's no logo */
@@ -89,7 +100,23 @@ export type Competition = {
   photos: Photo[];
 };
 
-export type Certification = { id: string; title: string; issuer: string; verifyUrl?: string; priority: number };
+export type CertificationCategory = "Cloud & Security" | "Networking" | "Web & Programming";
+
+export type Certification = {
+  id: string;
+  title: string;
+  issuer: string;
+  shortIssuer: string;
+  category: CertificationCategory;
+  kind: "Course" | "Career Path" | "Certification" | "E-Certificate";
+  issued: string;
+  description: string;
+  topics: string[];
+  /** certificate image inside /public/certificates/ */
+  image: string;
+  /** optional official digital badge image */
+  badge?: string;
+};
 
 /* ---------- identity ---------- */
 export const profile = {
@@ -103,7 +130,7 @@ export const profile = {
   links: {
     github: "https://github.com/IsuruAdikaram8U",
     linkedin: "https://www.linkedin.com/in/isuru-adikaram-65a261323",
-    cv: "/cv/Isuru_Adikaram_CV.pdf",      // TODO: web copy of the CV WITHOUT the References section
+    cv: "/cv/Isuru_Adikaram_SE_Intern_CV.pdf", // Note: replace with a web copy without References/phone before publishing
   },
   openTo: "Full-stack / backend software engineering internship",
 };
@@ -113,7 +140,7 @@ export const hero = {
   status: "Open to internships",
   focus: "Full-Stack & Backend",
   lead: "IT undergraduate at the University of Moratuwa. I build scalable systems and real-time web apps with Java, Spring Boot and React.",
-  photo: { src: "/images/isuru-cutout.webp", alt: "Isuru Adikaram smiling, in a dark grey t-shirt", width: 1254, height: 1254 },
+  photo: { src: "/images/my edited photo.png", alt: "Isuru Adikaram smiling, in a dark grey t-shirt", width: 1254, height: 1254 },
   building: { name: "Lectra", text: "a smart academic timetable system", url: "https://github.com/IsuruAdikaram8U/lectra" },
 };
 
@@ -137,7 +164,7 @@ export const education: EducationStop[] = [
   {
     id: "uni", level: "University", current: true,
     school: "University of Moratuwa", qualification: "B.Sc. (Hons) in Information Technology",
-    years: "2024 – Present", year: "2024",
+    years: "2024 – Present", year: "2026",
     status: "3rd year · Semester 5",
     headline: { value: "3.77", label: "CGPA / 4.00" },
     results: [], // the Dean's List semesters are marked on the GPA road below
@@ -169,19 +196,90 @@ export const education: EducationStop[] = [
   },
 ];
 
-/* ---------- beyond the code (threads) ---------- */
-// Everything here ran in parallel with the degree. ALL dates are TODO.
-export const threads: Thread[] = [
-  { id: "main", label: "main", org: "University of Moratuwa", role: "B.Sc. (Hons) Information Technology", start: "2024-01", end: null,
-    summary: "Full-time degree in Information Technology. Dean's List in semesters 3 and 4.", tags: ["Java", "Python", "SQL", "C"] }, // TODO exact start month
-  { id: "ies", label: "worker-1", org: "IoT & Embedded Systems Research Labs (IES Labs)", role: "Web Developer", start: null, end: null,
-    summary: "Web developer for the research lab at the Faculty of Information Technology, University of Moratuwa.", tags: [] }, // TODO dates + what you built + tech
-  { id: "dmc", label: "worker-2", org: "Disaster Management Centre (DMC), Sri Lanka", role: "Emergency Data & Operations Volunteer", start: null, end: null,
-    summary: "Volunteered on emergency data and operations during the Cyclone Ditwah disaster response.", tags: [] }, // TODO dates
-  { id: "rotaract", label: "worker-3", org: "Rotaract Club, University of Moratuwa", role: "Organizing Committee Member", start: null, end: null,
-    summary: "Organizing committee for the Sri Lanka Rotaract Model United Nations (SLRMUN 2025) and the Binara Padura musical event.", tags: [] }, // TODO dates
-  { id: "expo", label: "worker-4", org: "FIT Expo 2025, Faculty of IT", role: "Project Exhibitor", start: null, end: null,
-    summary: "Showcased the ChessWiz automated chess board to visitors at the faculty exhibition.", tags: ["ESP32", "React"] }, // TODO month
+/* ---------- beyond the code (leadership, volunteering & campus life — dummy dates/highlights) ---------- */
+export const beyondRoles: BeyondRole[] = [
+  {
+    id: "ies",
+    category: "Research Lab",
+    org: "IoT & Embedded Systems Research Labs (IES Labs)",
+    role: "Web Developer",
+    period: "2025 – Present", // dummy
+    location: "Faculty of IT, University of Moratuwa",
+    featured: true,
+    summary:
+      "Built and maintained web pages and project showcases for the IoT and embedded systems lab at the Faculty of IT.",
+    highlights: ["Lab website", "Project showcases", "Team work"], // dummy
+    accent: "#6f8dff",
+    photos: [],
+  },
+  {
+    id: "dmc",
+    category: "Volunteering",
+    org: "Disaster Management Centre (DMC), Sri Lanka",
+    role: "Emergency Data & Operations Volunteer",
+    period: "Late 2025", // dummy
+    location: "Sri Lanka · Cyclone Ditwah Response",
+    featured: true,
+    summary:
+      "Helped collect and verify incident data during the Cyclone Ditwah response so relief teams had accurate updates.",
+    highlights: ["Data verification", "Field reporting", "Relief ops"], // dummy
+    accent: "#5ad7a1",
+    photos: [],
+  },
+  {
+    id: "rotaract",
+    category: "Leadership",
+    org: "Rotaract Club, University of Moratuwa",
+    role: "Organizing Committee Member",
+    period: "2024 – 2025", // dummy
+    location: "University of Moratuwa",
+    summary:
+      "Part of the organizing teams behind SLRMUN 2025 and the Binara Padura musical evening at university.",
+    highlights: ["SLRMUN 2025", "Binara Padura", "Logistics"], // dummy
+    accent: "#ff9e64",
+    photos: [],
+  },
+  {
+    id: "expo",
+    category: "Exhibition",
+    org: "FIT Expo 2025, Faculty of IT",
+    role: "Project Exhibitor",
+    period: "2025", // dummy
+    location: "University of Moratuwa",
+    summary:
+      "Ran live demos of our ChessWiz automated chess board for industry visitors, lecturers, and school students.",
+    highlights: ["Live hardware demo", "ESP32 & React", "FIT Expo"], // dummy
+    accent: "#b694ff",
+    photos: [],
+  },
+];
+
+// Dummy personal interests outside coding — edit freely with your real hobbies
+export const beyondInterests: BeyondInterest[] = [
+  {
+    id: "music",
+    title: "Choir & Music",
+    note: "Singing with campus choirs and playing acoustic sessions to switch off after long coding days.",
+    icon: "music",
+  },
+  {
+    id: "athletics",
+    title: "High Jump & Track",
+    note: "Training on the track and competing in high jump events whenever semester schedules allow.",
+    icon: "athletics",
+  },
+  {
+    id: "community",
+    title: "Helping Juniors",
+    note: "Walking juniors through Git, backend basics, and prepping teams for their first hackathons.",
+    icon: "community",
+  },
+  {
+    id: "camera",
+    title: "Travel & Photos",
+    note: "Weekend trips around Kandy and the hill country with a camera.",
+    icon: "camera",
+  },
 ];
 
 /* ---------- projects (stacking cards) ---------- */
@@ -350,14 +448,127 @@ export const competitions: Competition[] = [
   { id: "coderush", result: "Top 20", teamLead: false, event: "CodeRush", organiser: "INTECS, University of Moratuwa", category: "Hackathon & Coding Competition", year: 2024, photos: [] },
   { id: "genzipher", result: "Top 30", teamLead: false, event: "GenZipher 1.0", organiser: "University of Colombo School of Computing (UCSC)", category: "CTF & Development Hackathon", year: 2026, photos: [] },
 ];
-// Wording matters: "AWS Cloud Practitioner Essentials" is a course, NOT the "AWS Certified Cloud Practitioner" exam.
+// Real certificates from /public/certificates/ (newest first, all rendered as images)
 export const certifications: Certification[] = [
-  { id: "aws", title: "AWS Cloud Practitioner Essentials", issuer: "AWS", verifyUrl: "", priority: 90 },        // TODO verify URL
-  { id: "cisco-nt", title: "Network Technician Career Path", issuer: "Cisco Networking Academy", verifyUrl: "", priority: 85 }, // TODO verify URL
-  { id: "cisco-cyber", title: "Introduction to Cybersecurity", issuer: "Cisco Networking Academy", verifyUrl: "", priority: 75 }, // TODO verify URL
-  { id: "uom-web", title: "Web Design & Development", issuer: "University of Moratuwa (Department of IT)", priority: 70 },
-  { id: "uom-python", title: "Python Programming", issuer: "University of Moratuwa (Department of CSE)", priority: 68 },
-  { id: "sololearn-js", title: "Introduction to JavaScript", issuer: "SoloLearn", verifyUrl: "", priority: 60 },   // TODO verify URL
+  {
+    id: "aws",
+    title: "AWS Cloud Practitioner Essentials",
+    issuer: "AWS Training & Certification",
+    shortIssuer: "AWS",
+    category: "Cloud & Security",
+    kind: "Course",
+    issued: "Aug 2026",
+    description:
+      "Foundational cloud course covering core AWS compute, storage, and networking services, cloud architecture principles, security, and pricing models.",
+    topics: ["Cloud Concepts", "Core AWS Services", "Security & Pricing"],
+    image: "/certificates/aws.png",
+  },
+  {
+    id: "cisco-cyber",
+    title: "Introduction to Cybersecurity",
+    issuer: "Cisco Networking Academy",
+    shortIssuer: "Cisco",
+    category: "Cloud & Security",
+    kind: "Certification",
+    issued: "Aug 2026",
+    description:
+      "Covered online safety fundamentals, common cyber threats, attacks, and vulnerabilities, plus how organizations defend networks and operations.",
+    topics: ["Cyber Threats", "Vulnerabilities", "Network Defense"],
+    image: "/certificates/cisco-cyber.png",
+    badge: "/certificates/introduction-to-cybersecurity.png",
+  },
+  {
+    id: "cisco-nt",
+    title: "Network Technician Career Path",
+    issuer: "Cisco Networking Academy",
+    shortIssuer: "Cisco",
+    category: "Networking",
+    kind: "Career Path",
+    issued: "Apr 2026",
+    description:
+      "End-to-end networking path covering Ethernet, IPv4/IPv6 addressing, routing and switching, DNS/DHCP diagnostics, wireless setup, and secure access.",
+    topics: ["IPv4 / IPv6", "Routing & Switching", "DNS & DHCP"],
+    image: "/certificates/cisco-nt.png",
+    badge: "/certificates/network-technician-career-path.png",
+  },
+  {
+    id: "sololearn-js",
+    title: "Introduction to JavaScript",
+    issuer: "SoloLearn",
+    shortIssuer: "SoloLearn",
+    category: "Web & Programming",
+    kind: "Course",
+    issued: "Jun 2025",
+    description:
+      "Demonstrated theoretical and practical understanding of JavaScript fundamentals, functions, control flow, and interactive browser scripting.",
+    topics: ["JavaScript Basics", "Functions & Scope", "DOM Scripting"],
+    image: "/certificates/0bd35079-6e9d-416d-939a-e8c5fcef5a23.jpg",
+  },
+  {
+    id: "udemy-php",
+    title: "Build 13 Projects with PHP, MySQL, Bootstrap and PDO",
+    issuer: "Udemy · Web Coding",
+    shortIssuer: "Udemy",
+    category: "Web & Programming",
+    kind: "Course",
+    issued: "Jun 2025",
+    description:
+      "10.5-hour hands-on course building 13 server-side web projects using PHP, parameterized PDO queries, MySQL databases, and Bootstrap layouts.",
+    topics: ["PHP & PDO", "MySQL", "Bootstrap"],
+    image: "/certificates/UC-11f569b0-ab81-4c6b-90b4-aef5b5862920.jpg",
+  },
+  {
+    id: "udemy-js-master",
+    title: "JavaScript Master Course: Beginner to Expert",
+    issuer: "Udemy · Learnify IT",
+    shortIssuer: "Udemy",
+    category: "Web & Programming",
+    kind: "Course",
+    issued: "Jun 2025",
+    description:
+      "6-hour JavaScript course progressing from core language concepts and modern ES6+ patterns to structured client-side application development.",
+    topics: ["Modern JS", "ES6+ Patterns", "App Structure"],
+    image: "/certificates/UC-2ca1bb5e-3b3f-4516-9a71-35787b0db3e7.jpg",
+  },
+  {
+    id: "udemy-js-projects",
+    title: "Learn JavaScript by Creating 10 Practical Projects",
+    issuer: "Udemy · Vijay Kumar",
+    shortIssuer: "Udemy",
+    category: "Web & Programming",
+    kind: "Course",
+    issued: "May 2025",
+    description:
+      "6-hour project-driven course building 10 practical browser apps to practice DOM manipulation, event handling, and interactive UI logic.",
+    topics: ["10 Projects", "DOM & Events", "UI Logic"],
+    image: "/certificates/UC-97f396f4-3bd0-4724-8902-ec8de76f011b.jpg",
+  },
+  {
+    id: "uom-web",
+    title: "Web Design for Beginners",
+    issuer: "University of Moratuwa · CODL (Dept. of IT)",
+    shortIssuer: "UoM",
+    category: "Web & Programming",
+    kind: "E-Certificate",
+    issued: "2024",
+    description:
+      "Online learning programme by the Department of Information Technology (UoM) covering semantic HTML, CSS styling, and responsive web design.",
+    topics: ["HTML & CSS", "Responsive UI", "Web Foundations"],
+    image: "/certificates/uom-web.png",
+  },
+  {
+    id: "uom-python",
+    title: "Python for Beginners",
+    issuer: "University of Moratuwa · CODL (Dept. of CSE)",
+    shortIssuer: "UoM",
+    category: "Web & Programming",
+    kind: "E-Certificate",
+    issued: "Mar 2024",
+    description:
+      "Online learning programme by the Department of Computer Science & Engineering (UoM) covering Python syntax, data structures, and problem solving.",
+    topics: ["Python Basics", "Data Structures", "Problem Solving"],
+    image: "/certificates/uom-python.png",
+  },
 ];
 
 /* ---------- navigation (A* map nodes, in page order) ---------- */
