@@ -129,7 +129,8 @@ export const profile = {
   links: {
     github: "https://github.com/IsuruAdikaram8U",
     linkedin: "https://www.linkedin.com/in/isuru-adikaram-65a261323",
-    cv: "/cv/Isuru_Adikaram_SE_Intern_CV.pdf", // Note: replace with a web copy without References/phone before publishing
+    facebook: "https://www.facebook.com/profile.php?id=100090352771007",
+    cv: "/cv/Isuru_Adikaram_SE_Intern_CV.pdf",
   },
   openTo: "Full-stack / backend software engineering internship",
 };

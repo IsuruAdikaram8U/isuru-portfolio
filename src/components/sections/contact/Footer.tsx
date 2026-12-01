@@ -1,5 +1,5 @@
 import { profile } from "@/data/profile";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import { FacebookIcon, GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 
 /** Minimal footer at the bottom of the page with direct contact and social links. */
 export default function Footer() {
@@ -25,6 +25,9 @@ export default function Footer() {
           </a>
           <a className="ft-link" href={profile.links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
             <LinkedinIcon />
+          </a>
+          <a className="ft-link" href={profile.links.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+            <FacebookIcon />
           </a>
         </div>
       </div>

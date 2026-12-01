@@ -6,7 +6,7 @@ import { contactSchema } from "@/lib/contactSchema";
 import { useInView } from "@/hooks/useInView";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import SectionHeader from "@/components/ui/SectionHeader";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import { FacebookIcon, GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import "./contact.css";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -160,6 +160,9 @@ export default function Contact() {
               </a>
               <a className="ct-social" href={profile.links.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
                 <LinkedinIcon />
+              </a>
+              <a className="ct-social" href={profile.links.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+                <FacebookIcon />
               </a>
             </div>
           </div>
