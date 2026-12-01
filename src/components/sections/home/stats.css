@@ -6,7 +6,7 @@
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   max-width: 1320px;
   margin: 0 auto;
-  padding: 24px 32px 120px;
+  padding: 20px 32px 64px;
 }
 
 .st-grid {
