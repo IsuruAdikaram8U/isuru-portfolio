@@ -55,7 +55,7 @@ export default function Hero() {
                 <path d="M3 8h10m0 0L9 4m4 4-4 4" />
               </svg>
             </a>
-            <a className="hm-btn hm-btn-ghost" href={profile.links.cv} target="_blank" rel="noopener">
+            <a className="hm-btn hm-btn-ghost" href={profile.links.cv} download="Isuru_Adikaram_SE_Intern_CV.pdf">
               Resume
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" />

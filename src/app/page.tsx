@@ -5,7 +5,11 @@ import Education from "@/components/sections/education/Education";
 import Skills from "@/components/sections/skills/Skills";
 import Projects from "@/components/sections/projects/Projects";
 import Achievements from "@/components/sections/achievements/Achievements";
-import WorkspacePlaceholder from "@/components/shell/WorkspacePlaceholder";
+import Certifications from "@/components/sections/certifications/Certifications";
+import BeyondCode from "@/components/sections/beyond/BeyondCode";
+import Contact from "@/components/sections/contact/Contact";
+import Footer from "@/components/sections/contact/Footer";
+import ScrollToTop from "@/components/shell/ScrollToTop";
 
 export default function Page() {
   return (
@@ -18,8 +22,12 @@ export default function Page() {
         <Skills />
         <Projects />
         <Achievements />
-        <WorkspacePlaceholder />
+        <Certifications />
+        <BeyondCode />
+        <Contact />
       </main>
+      <Footer />
+      <ScrollToTop />
     </>
   );
 }
