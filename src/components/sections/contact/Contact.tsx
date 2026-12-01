@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { hero, profile } from "@/data/profile";
 import { contactSchema } from "@/lib/contactSchema";
 import { useInView } from "@/hooks/useInView";
@@ -12,14 +12,12 @@ import "./contact.css";
 type Status = "idle" | "sending" | "sent" | "error";
 type FieldErrors = Partial<Record<"name" | "email" | "message", string>>;
 
-// Wide gentle arc spanning full width (0 -> 600) between the left and right mailboxes
-const ARC_W = 600;
-const ARC_H = 44;
-const ARC_PATH = "M 4 32 Q 300 4 596 32";
+const CHEVRONS = Array.from({ length: 12 }, (_, i) => i);
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 /**
- * Contact: compact single-screen glass card with direct channels,
- * paper-plane send button, and a mailbox-to-mailbox dashed delivery track.
+ * Contact: compact single-screen glass card with direct channels
+ * and a mailbox-to-mailbox chevron delivery track.
  */
 export default function Contact() {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -37,69 +35,11 @@ export default function Contact() {
   const [copied, setCopied] = useState(false);
 
   const emailRef = useRef<HTMLSpanElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const arcRef = useRef<SVGPathElement>(null);
-  const envRef = useRef<HTMLSpanElement>(null);
   const resetTimer = useRef<number | null>(null);
-  const rafRef = useRef<number>(0);
-
-  const setProgress = useCallback((t: number | null) => {
-    const track = trackRef.current;
-    const env = envRef.current;
-    const path = arcRef.current;
-    if (!track || !env || !path) return;
-
-    if (t === null) {
-      track.style.setProperty("--p", "0");
-      env.style.opacity = "0";
-      return;
-    }
-
-    const clamped = Math.max(0, Math.min(1, t));
-    track.style.setProperty("--p", clamped.toFixed(4));
-
-    const len = path.getTotalLength();
-    const pt = path.getPointAtLength(clamped * len);
-    const tilt = (0.5 - clamped) * -14;
-    env.style.left = `${((pt.x / ARC_W) * 100).toFixed(2)}%`;
-    env.style.top = `${((pt.y / ARC_H) * 100).toFixed(2)}%`;
-    env.style.transform = `translate(-50%, -50%) rotate(${tilt.toFixed(1)}deg)`;
-    env.style.opacity = "1";
-  }, []);
-
-  const flyEnvelope = useCallback(
-    (durationMs: number) =>
-      new Promise<void>((resolve) => {
-        if (reduce || durationMs <= 0) {
-          setProgress(1);
-          if (envRef.current) envRef.current.style.opacity = "0";
-          resolve();
-          return;
-        }
-        cancelAnimationFrame(rafRef.current);
-        const start = performance.now();
-        const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-
-        const step = (now: number) => {
-          const raw = Math.min(1, (now - start) / durationMs);
-          setProgress(ease(raw));
-          if (raw < 1) {
-            rafRef.current = requestAnimationFrame(step);
-          } else {
-            // Keep the lit path at 100% while hiding the envelope into the inbox
-            if (envRef.current) envRef.current.style.opacity = "0";
-            resolve();
-          }
-        };
-        rafRef.current = requestAnimationFrame(step);
-      }),
-    [reduce, setProgress],
-  );
 
   useEffect(() => {
     return () => {
       if (resetTimer.current) window.clearTimeout(resetTimer.current);
-      cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
@@ -109,13 +49,12 @@ export default function Contact() {
     if (status === "error") {
       setServerError(null);
       setStatus("idle");
-      setProgress(null);
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (status === "sending") return;
+    if (status === "sending" || status === "sent") return;
 
     const parsed = contactSchema.safeParse({ name, email, message, website });
     if (!parsed.success) {
@@ -140,7 +79,7 @@ export default function Contact() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(parsed.data),
         }),
-        flyEnvelope(reduce ? 0 : 1000),
+        wait(reduce ? 0 : 1050),
       ]);
 
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -148,8 +87,6 @@ export default function Contact() {
         throw new Error(data.error || "Couldn't deliver your message right now.");
       }
 
-      setProgress(1);
-      if (envRef.current) envRef.current.style.opacity = "0";
       setStatus("sent");
       setName("");
       setEmail("");
@@ -159,11 +96,8 @@ export default function Contact() {
       if (resetTimer.current) window.clearTimeout(resetTimer.current);
       resetTimer.current = window.setTimeout(() => {
         setStatus("idle");
-        setProgress(null);
       }, 2600);
     } catch (err) {
-      cancelAnimationFrame(rafRef.current);
-      setProgress(null);
       setStatus("error");
       setServerError(err instanceof Error ? err.message : "Couldn't deliver your message right now.");
     }
@@ -208,6 +142,19 @@ export default function Contact() {
             </span>
 
             <div className="ct-socials">
+              <a className="ct-social" href={profile.phoneHref} aria-label={`Call ${profile.phone}`} title={profile.phone}>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z" />
+                </svg>
+              </a>
               <a className="ct-social" href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub">
                 <GithubIcon />
               </a>
@@ -221,11 +168,15 @@ export default function Contact() {
           <form className="ct-form" onSubmit={handleSubmit} noValidate>
             <input
               type="text"
-              name="website"
+              name="contact_hp_x9"
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
               tabIndex={-1}
-              autoComplete="off"
+              readOnly
+              onFocus={(e) => e.currentTarget.removeAttribute("readonly")}
+              autoComplete="new-password"
+              data-lpignore="true"
+              data-1p-ignore="true"
               aria-hidden="true"
               className="ct-trap"
             />
@@ -275,7 +226,7 @@ export default function Contact() {
               <textarea
                 name="message"
                 rows={3}
-                placeholder="Tell me about the role, project, or idea…"
+                placeholder="What's on your mind? Internship opportunity, project idea, or just saying hi..."
                 value={message}
                 onChange={(e) => onEdit(setMessage, "message")(e.target.value)}
                 disabled={sending}
@@ -296,13 +247,11 @@ export default function Contact() {
             )}
 
             <div className="ct-submit-row">
-              <button type="submit" className="ct-btn" data-state={status} disabled={sending}>
-                <span className="ct-btn-label">{sending ? "Sending…" : sent ? "Sent ✓" : "Send message"}</span>
-                {!sending && !sent && (
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M3 8h10m0 0L9 4m4 4-4 4" />
-                  </svg>
-                )}
+              <button type="submit" className="ct-btn" disabled={sending || sent}>
+                <span className="ct-btn-label">Send message</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8h10m0 0L9 4m4 4-4 4" />
+                </svg>
               </button>
 
               <div className="ct-email-box" data-highlight={status === "error"}>
@@ -316,8 +265,8 @@ export default function Contact() {
             </div>
           </form>
 
-          {/* Bottom track: Sending Mailbox ---✉---> Receiving Mailbox */}
-          <div ref={trackRef} className="ct-mail-track" data-status={status} data-draft={hasDraft} aria-live="polite">
+          {/* Bottom track: Sending Mailbox --->>---> Receiving Mailbox */}
+          <div className="ct-mail-track" data-status={status} data-draft={hasDraft} aria-live="polite">
             <div className="ct-box ct-box-out">
               <span className="ct-box-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
@@ -330,29 +279,25 @@ export default function Contact() {
             </div>
 
             <div className="ct-route">
-              <svg className="ct-route-svg" viewBox={`0 0 ${ARC_W} ${ARC_H}`} preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="ct-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="var(--accent)" />
-                    <stop offset="55%" stopColor="var(--violet)" />
-                    <stop offset="100%" stopColor="var(--ok)" />
-                  </linearGradient>
-                </defs>
-                <path className="ct-arc-dash" d={ARC_PATH} vectorEffect="non-scaling-stroke" />
-                <path className="ct-arc-glow" d={ARC_PATH} vectorEffect="non-scaling-stroke" />
-                <path ref={arcRef} className="ct-arc-lit" d={ARC_PATH} vectorEffect="non-scaling-stroke" />
-              </svg>
+              {/* Row of chevrons (>>) that animates smoothly left -> right ONLY when Send is clicked */}
+              <div className="ct-chevrons" aria-hidden="true">
+                {CHEVRONS.map((i) => (
+                  <svg
+                    key={i}
+                    className="ct-chev"
+                    style={{ "--i": i } as CSSProperties}
+                    viewBox="0 0 10 16"
+                  >
+                    <path d="M2 2.5 8 8l-6 5.5" />
+                  </svg>
+                ))}
+              </div>
 
-              <span ref={envRef} className="ct-envelope" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <path d="m4 7 8 6 8-6" />
-                </svg>
-              </span>
-
-              <span className="ct-route-caption">
-                {sending ? "Delivering…" : sent ? "Delivered ✓" : status === "error" ? "Not sent" : "Ready"}
-              </span>
+              {(sent || status === "error") && (
+                <span className="ct-route-caption">
+                  {sent ? "Sent" : "Not sent"}
+                </span>
+              )}
             </div>
 
             <div className="ct-box ct-box-in">

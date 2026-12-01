@@ -4,11 +4,11 @@
 
 .ct {
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
-  padding: 72px 32px 84px;
+  padding: 48px 32px 64px;
 }
 
 .ct .ui-head {
-  margin-bottom: 40px;
+  margin-bottom: 32px;
 }
 
 .ct-wrap {
@@ -22,14 +22,9 @@
   flex-direction: column;
   padding: 26px 30px 22px;
   border-radius: 28px;
-  border: 1px solid var(--line);
-  background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--accent) 6%, var(--surface)) 0%,
-    var(--surface) 40%,
-    var(--bg-2) 100%
-  );
-  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.78);
+  border: 3px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   isolation: isolate;
   opacity: 0;
@@ -47,14 +42,11 @@
 }
 
 :root[data-theme="light"] .ct-panel {
-  box-shadow: 0 20px 48px -30px rgba(17, 20, 27, 0.16);
+  box-shadow: 0 18px 42px -26px rgba(15, 23, 42, 0.14);
 }
 
 .ct-panel[data-status="sent"] {
-  border-color: color-mix(in srgb, var(--ok) 50%, var(--line));
-  box-shadow:
-    0 30px 80px -40px rgba(0, 0, 0, 0.78),
-    0 0 60px -26px color-mix(in srgb, var(--ok) 40%, transparent);
+  border-color: var(--ok);
 }
 
 /* ---------- top bar: status + social links ---------- */
@@ -72,7 +64,7 @@
   gap: 9px;
   padding: 6px 14px 6px 11px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: color-mix(in srgb, var(--bg-2) 75%, transparent);
   font-family: var(--f-mono);
   font-size: 12px;
@@ -119,7 +111,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: color-mix(in srgb, var(--bg-2) 80%, transparent);
   color: var(--muted);
   transition:
@@ -181,7 +173,7 @@
   width: 100%;
   padding: 11px 14px;
   border-radius: 13px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: color-mix(in srgb, var(--bg-2) 85%, transparent);
   color: var(--fg);
   font-family: var(--f-body);
@@ -231,7 +223,7 @@
   margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--warm) 45%, var(--line));
+  border: 2px solid color-mix(in srgb, var(--warm) 55%, var(--line-2));
   background: color-mix(in srgb, var(--warm) 10%, var(--bg-2));
   font-size: 13px;
   color: var(--fg);
@@ -256,7 +248,7 @@
   min-width: 164px;
   padding: 0 24px;
   border-radius: 999px;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--f-body);
@@ -291,14 +283,9 @@
 }
 
 .ct-btn:disabled {
-  opacity: 0.85;
-  cursor: wait;
-}
-
-.ct-btn[data-state="sent"] {
-  background: var(--ok);
-  color: var(--accent-ink);
-  box-shadow: 0 12px 32px -12px var(--ok);
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .ct-email-box {
@@ -308,7 +295,7 @@
   max-width: 100%;
   padding: 5px 5px 5px 14px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: color-mix(in srgb, var(--bg-2) 85%, transparent);
   transition:
     border-color 0.3s ease,
@@ -333,7 +320,7 @@
   height: 32px;
   padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface-2);
   color: var(--fg);
   font-family: var(--f-mono);
@@ -349,13 +336,12 @@
 
 /* ---------- bottom mailbox-to-mailbox track (open divider, no nested box) ---------- */
 .ct-mail-track {
-  --p: 0;
   display: flex;
   align-items: center;
   gap: 14px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--line-2);
 }
 
 .ct-box {
@@ -376,7 +362,7 @@
   width: 40px;
   height: 40px;
   border-radius: 13px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--bg-2);
   color: var(--muted);
   transition:
@@ -416,15 +402,13 @@
 }
 
 .ct-mail-track[data-status="sending"] .ct-box-out .ct-box-icon {
-  transform: scale(1.06);
-  box-shadow: 0 0 20px -4px var(--glow-a);
+  transform: scale(1.04);
 }
 
 .ct-mail-track[data-status="sent"] .ct-box-in .ct-box-icon {
-  border-color: color-mix(in srgb, var(--ok) 70%, var(--line-2));
+  border-color: var(--ok);
   color: var(--ok);
-  transform: scale(1.08);
-  box-shadow: 0 0 24px -4px color-mix(in srgb, var(--ok) 60%, transparent);
+  transform: scale(1.05);
 }
 
 .ct-mail-track[data-status="sent"] .ct-box-in .ct-box-label {
@@ -459,87 +443,99 @@
   }
 }
 
-/* ---------- arc track ---------- */
+/* ---------- chevron stream (>>): still when idle, flows on click ---------- */
 .ct-route {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.ct-route-svg {
+.ct-chevrons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
-  height: 100%;
-  overflow: visible;
+  max-width: 340px;
+  padding: 0 8px;
+  transition: transform 0.3s var(--ease);
 }
 
-.ct-arc-dash {
-  fill: none;
-  stroke: var(--line-2);
-  stroke-width: 1.75;
-  stroke-dasharray: 6 6;
+.ct-mail-track[data-status="sent"] .ct-chevrons,
+.ct-mail-track[data-status="error"] .ct-chevrons {
+  transform: translateY(-6px);
 }
 
-.ct-arc-glow {
-  fill: none;
-  stroke: url(#ct-arc-grad);
-  stroke-width: 8;
-  stroke-linecap: round;
-  opacity: 0;
-  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
-  transition: opacity 0.3s ease;
-}
-
-.ct-mail-track[data-status="sending"] .ct-arc-glow,
-.ct-mail-track[data-status="sent"] .ct-arc-glow {
-  opacity: 0.14;
-}
-
-/* clip-path always syncs 0% -> 100% cleanly regardless of SVG width */
-.ct-arc-lit {
-  fill: none;
-  stroke: url(#ct-arc-grad);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
-}
-
-/* flying envelope */
-.ct-envelope {
-  position: absolute;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 22px;
-  border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--accent) 70%, #fff);
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow:
-    0 0 18px 2px var(--glow-a),
-    0 6px 16px -6px rgba(0, 0, 0, 0.7);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ct-envelope svg {
-  width: 15px;
+.ct-chev {
+  width: 10px;
   height: 15px;
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
+  color: var(--faint);
+  opacity: 0.24;
+  transition:
+    color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.3s var(--ease);
+}
+
+.ct-mail-track[data-status="sending"] .ct-chev {
+  animation: ct-chev-flow 0.9s var(--ease) infinite;
+  animation-delay: calc(var(--i) * 55ms);
+}
+
+.ct-mail-track[data-status="sent"] .ct-chev {
+  color: var(--ok);
+  opacity: 0.85;
+}
+
+.ct-mail-track[data-status="error"] .ct-chev {
+  color: var(--warm);
+  opacity: 0.5;
+}
+
+@keyframes ct-chev-flow {
+  0%,
+  100% {
+    color: var(--faint);
+    opacity: 0.2;
+    transform: translateX(-2px) scale(0.92);
+  }
+  40% {
+    color: var(--accent);
+    opacity: 1;
+    transform: translateX(4px) scale(1.14);
+  }
+  72% {
+    color: var(--accent);
+    opacity: 0.38;
+    transform: translateX(1px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-mail-track[data-status="sending"] .ct-chev {
+    animation: none;
+    color: var(--accent);
+    opacity: 0.85;
+  }
 }
 
 .ct-route-caption {
   position: absolute;
   left: 50%;
-  bottom: -2px;
+  bottom: -1px;
   transform: translateX(-50%);
   font-family: var(--f-mono);
   font-size: 11px;
+  font-weight: 500;
   color: var(--faint);
   white-space: nowrap;
   transition: color 0.3s ease;
@@ -560,7 +556,7 @@
 /* ---------- footer ---------- */
 .ft {
   padding: 36px 32px 48px;
-  border-top: 1px solid var(--line);
+  border-top: 2px solid var(--line-2);
 }
 
 .ft-in {
@@ -604,11 +600,45 @@
   gap: 10px;
 }
 
+.ft-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--f-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.ft-phone svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ft-phone:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .ft-replay {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
   color: var(--muted);
   font-family: var(--f-mono);
@@ -630,7 +660,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   color: var(--muted);
   transition:
     color 0.25s ease,
@@ -648,9 +678,15 @@
 }
 
 /* ---------- responsive ---------- */
+@media (max-width: 1280px) {
+  .ft {
+    padding-right: 84px;
+  }
+}
+
 @media (max-width: 640px) {
   .ct {
-    padding: 88px 20px 96px;
+    padding: 40px 20px 52px;
   }
 
   .ct-panel {
@@ -676,7 +712,22 @@
     display: none;
   }
 
+  .ct-panel-top {
+    flex-wrap: wrap;
+  }
+
+  .ct-chev:nth-child(n + 8) {
+    display: none;
+  }
+
   .ft {
-    padding: 28px 20px 36px;
+    /* Extra bottom clearance so the fixed back-to-top button never overlaps footer actions */
+    padding: 28px 20px 84px;
+  }
+
+  .ft-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }

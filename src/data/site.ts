@@ -8,7 +8,7 @@ export const SECTIONS = [
   { id: "projects", label: "Projects" },
   { id: "achievements", label: "Achievements" },
   { id: "certifications", label: "Certifications" },
-  { id: "beyond", label: "Beyond Code" },
+  { id: "beyond", label: "Beyond Academics" },
   { id: "contact", label: "Contact" },
 ] as const;
 

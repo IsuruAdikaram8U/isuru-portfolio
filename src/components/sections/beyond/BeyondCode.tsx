@@ -1,185 +1,346 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { beyondInterests, beyondRoles, type BeyondInterest, type BeyondRole } from "@/data/profile";
-import { useInView } from "@/hooks/useInView";
+import { beyondGallery, type GalleryItem } from "@/data/profile";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import SectionHeader from "@/components/ui/SectionHeader";
-import Lightbox from "@/components/ui/Lightbox";
 import "./beyond.css";
 
+const CARD_W = 224;
+const CARD_GAP = 22;
+const STRIDE = CARD_W + CARD_GAP;
+const BASE_SPEED = 46; // px per second
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Beyond Code: asymmetric 12-column bento showcase for campus roles & volunteering,
- * followed by a 4-card bold-bordered strip of personal interests outside lectures.
+ * Beyond Code: curved 3D continuous photo slideshow (Dribbble concave ribbon style).
+ * - Photos glide continuously in a curved 3D perspective arc at the bottom.
+ * - Clicking any photo pops it up smoothly into a featured Spotlight viewer right above,
+ *   while the curved slideshow keeps running underneath so you can pick the next moment.
  */
 export default function BeyondCode() {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(wrapRef, 0.1);
-  const [viewing, setViewing] = useState<BeyondRole | null>(null);
-  const close = useCallback(() => setViewing(null), []);
+  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const reduce = useReducedMotion();
+
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
+
+  const hoveredRef = useRef(false);
+  const visibleRef = useRef(true);
+  const offsetRef = useRef(0);
+  const velRef = useRef(BASE_SPEED);
+
+  // Only duplicate when gallery is short; with 12+ photos a single pass wraps seamlessly across wide screens
+  const loopItems = useMemo(() => {
+    const source = beyondGallery.length < 12 ? [...beyondGallery, ...beyondGallery] : beyondGallery;
+    return source.map((item, loopIdx) => ({
+      item,
+      sourceIndex: loopIdx % beyondGallery.length,
+      key: `${item.id}-${loopIdx}`,
+    }));
+  }, []);
+
+  // Pause the RAF loop when this section is scrolled out of view
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // 60fps curved 3D concave cylinder slideshow engine
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const count = loopItems.length;
+    const totalSpan = count * STRIDE;
+    const halfSpan = totalSpan / 2;
+    let raf = 0;
+    let last = performance.now();
+
+    const layout = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (visibleRef.current) {
+        const targetVel = reduce || hoveredRef.current ? 0 : BASE_SPEED;
+        velRef.current += (targetVel - velRef.current) * 0.09;
+        offsetRef.current = (offsetRef.current + velRef.current * dt) % totalSpan;
+
+        const stageW = stage.clientWidth || 1200;
+        const halfW = Math.max(320, stageW * 0.5);
+
+        for (let i = 0; i < count; i++) {
+          const node = cardRefs.current[i];
+          if (!node) continue;
+
+          // Wrap x seamlessly into [-halfSpan, +halfSpan]
+          let x = ((i * STRIDE - offsetRef.current) % totalSpan + totalSpan) % totalSpan;
+          if (x > halfSpan) x -= totalSpan;
+
+          // Hide off-screen cards to keep paint & hit-testing clean
+          if (Math.abs(x) > halfW + CARD_W * 1.4) {
+            node.style.opacity = "0";
+            node.style.visibility = "hidden";
+            continue;
+          }
+
+          // Normalized horizontal position: -1 (left edge) -> 0 (center) -> +1 (right edge)
+          const u = Math.max(-1.25, Math.min(1.25, x / halfW));
+          const u2 = u * u;
+
+          // Concave inward curve with strictly non-negative Z so EVERY card stays in front of the stage plane & clickable
+          const rotY = -u * 28;
+          const z = u2 * 110;
+          const scale = 0.84 + Math.min(1.1, u2) * 0.14;
+
+          node.style.opacity = "1";
+          node.style.visibility = "visible";
+          node.style.zIndex = String(Math.round(20 + u2 * 30));
+          node.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        }
+      }
+
+      raf = requestAnimationFrame(layout);
+    };
+
+    raf = requestAnimationFrame(layout);
+    return () => cancelAnimationFrame(raf);
+  }, [loopItems.length, reduce]);
+
+  const selectPhoto = useCallback(
+    (sourceIdx: number) => {
+      setDir((prevDir) => {
+        if (selectedIndex === null) return 0;
+        if (sourceIdx === selectedIndex) return prevDir;
+        return sourceIdx > selectedIndex ? 1 : -1;
+      });
+      setSelectedIndex(sourceIdx);
+    },
+    [selectedIndex],
+  );
+
+  const stepSelected = useCallback((delta: -1 | 1) => {
+    setDir(delta);
+    setSelectedIndex((idx) =>
+      idx === null ? 0 : (idx + delta + beyondGallery.length) % beyondGallery.length,
+    );
+  }, []);
+
+  const closeSpotlight = useCallback(() => setSelectedIndex(null), []);
+
+  // Keyboard shortcuts when spotlight is open
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeSpotlight();
+      else if (e.key === "ArrowRight") stepSelected(1);
+      else if (e.key === "ArrowLeft") stepSelected(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeSpotlight, selectedIndex, stepSelected]);
+
+  const selected = selectedIndex !== null ? beyondGallery[selectedIndex] : null;
+  const blockContext = (e: React.MouseEvent) => e.preventDefault();
 
   return (
-    <section id="beyond" className="bc" aria-labelledby="beyond-title">
+    <section ref={sectionRef} id="beyond" className="bc" aria-labelledby="beyond-title">
       <SectionHeader
         id="beyond"
-        title="Beyond the code"
-        sub="Research labs, disaster relief, campus leadership, and what keeps me moving outside lectures."
+        title="Beyond academics"
+        sub="Hackathons, campus exhibitions, music & stage nights, industry visits, volunteering, and university memories. Click any card below to bring it up."
       />
 
-      <div ref={wrapRef} className="bc-wrap" data-in={inView}>
-        <div className="bc-bento">
-          {beyondRoles.map((role, i) => {
-            // Alternating magazine rhythm: Row 1 = 7 + 5, Row 2 = 5 + 7
-            const wide = i % 3 === 0;
-            return <RoleCard key={role.id} role={role} index={i} wide={wide} onOpen={setViewing} />;
-          })}
+      {/* Pop-up Spotlight Stage right above the running slideshow */}
+      {selected && selectedIndex !== null && (
+        <div className="bc-spot-wrap" onContextMenu={blockContext}>
+          <article
+            className="bc-spot"
+            style={{ "--tint": selected.accent } as React.CSSProperties}
+            aria-live="polite"
+          >
+            <div className="bc-spot-media">
+              <div key={selected.id} className="bc-spot-stage" data-dir={dir}>
+                {selected.src ? (
+                  <>
+                    <Image
+                      src={selected.src}
+                      alt={selected.alt ?? selected.title}
+                      fill
+                      sizes="(max-width: 820px) 92vw, 560px"
+                      priority
+                      unoptimized
+                      draggable={false}
+                      className="bc-spot-img"
+                    />
+                    <span className="bc-shield" aria-hidden="true" />
+                  </>
+                ) : (
+                  <div className="bc-spot-empty" aria-hidden="true">
+                    <span className="bc-icon-ring bc-icon-ring-lg">
+                      <MomentIcon kind={selected.icon} />
+                    </span>
+                    <span className="bc-empty-label">Photo coming soon</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="bc-spot-info">
+              <div className="bc-spot-top">
+                <span className="bc-spot-cat">
+                  {selected.category} · {selected.year}
+                </span>
+                <button
+                  type="button"
+                  className="bc-spot-close"
+                  onClick={closeSpotlight}
+                  aria-label="Close featured photo"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m4 4 8 8M12 4l-8 8" />
+                  </svg>
+                </button>
+              </div>
+
+              <div key={`${selected.id}-txt`} className="bc-spot-copy">
+                <h3 className="bc-spot-title">{selected.title}</h3>
+                <p className="bc-spot-org">{selected.org}</p>
+                <p className="bc-spot-desc">{selected.caption}</p>
+              </div>
+
+              <div className="bc-spot-foot">
+                <span className="bc-spot-count">
+                  {pad(selectedIndex + 1)} / {pad(beyondGallery.length)}
+                </span>
+                <div className="bc-spot-nav">
+                  <button
+                    type="button"
+                    className="bc-spot-btn"
+                    onClick={() => stepSelected(-1)}
+                    aria-label="Previous photo"
+                  >
+                    ← Prev
+                  </button>
+                  <button
+                    type="button"
+                    className="bc-spot-btn"
+                    onClick={() => stepSelected(1)}
+                    aria-label="Next photo"
+                  >
+                    Next →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
         </div>
+      )}
 
-        <p className="bc-divider bc-up" style={{ "--s": beyondRoles.length } as React.CSSProperties} aria-hidden="true">
-          <span />
-          off the clock
-          <span />
-        </p>
+      {/* Continuous 3D Curved Slideshow Ribbon */}
+      <div
+        className="bc-ribbon"
+        onPointerEnter={(e) => {
+          if (e.pointerType === "mouse") hoveredRef.current = true;
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") hoveredRef.current = false;
+        }}
+      >
+        <div ref={stageRef} className="bc-stage" role="list" aria-label="University photo slideshow">
+          {loopItems.map(({ item, sourceIndex, key }, idx) => {
+            const isSelected = selectedIndex === sourceIndex;
+            return (
+              <div
+                key={key}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                className="bc-item"
+                role="listitem"
+              >
+                <button
+                  type="button"
+                  className="bc-card"
+                  style={{ "--tint": item.accent } as React.CSSProperties}
+                  data-active={isSelected}
+                  onClick={() => selectPhoto(sourceIndex)}
+                  aria-pressed={isSelected}
+                  aria-label={`Display ${item.title}`}
+                >
+                  {item.src ? (
+                    <Image
+                      src={item.src}
+                      alt={item.alt ?? item.title}
+                      fill
+                      unoptimized
+                      className="bc-card-img"
+                      style={item.focus ? { objectPosition: item.focus } : undefined}
+                      draggable={false}
+                    />
+                  ) : (
+                    <div className="bc-card-ph" aria-hidden="true">
+                      <span className="bc-icon-ring">
+                        <MomentIcon kind={item.icon} />
+                      </span>
+                      <span className="bc-ph-num">{pad(sourceIndex + 1)}</span>
+                    </div>
+                  )}
 
-        <div className="bc-interests">
-          {beyondInterests.map((item, i) => (
-            <InterestCard key={item.id} item={item} step={beyondRoles.length + 1 + i * 0.4} />
-          ))}
+                  <span className="bc-card-scrim" aria-hidden="true" />
+                  <span className="bc-card-meta">
+                    <span className="bc-card-yr">{item.year}</span>
+                    <span className="bc-card-title">{item.title}</span>
+                  </span>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {viewing && viewing.photos.length > 0 && (
-        <Lightbox photos={viewing.photos} label={`Photos from ${viewing.org}`} onClose={close} />
-      )}
+      <p className="bc-hint" aria-hidden="true">
+        Hover to pause · Click any card to view above
+      </p>
     </section>
   );
 }
 
-function RoleCard({
-  role,
-  index,
-  wide,
-  onOpen,
-}: {
-  role: BeyondRole;
-  index: number;
-  wide: boolean;
-  onOpen: (r: BeyondRole) => void;
-}) {
-  const firstPhoto = role.photos[0];
-  const style = {
-    "--tint": role.accent,
-    "--s": index,
-  } as React.CSSProperties;
-
-  return (
-    <article className="bc-card bc-up" style={style} data-wide={wide}>
-      <span className="bc-num" aria-hidden="true">
-        {pad(index + 1)}
-      </span>
-
-      <div className="bc-card-inner" data-has-photo={Boolean(firstPhoto)}>
-        <div className="bc-card-copy">
-          <div className="bc-top">
-            <span className="bc-cat">
-              <RoleIcon category={role.category} />
-              {role.category}
-            </span>
-            <span className="bc-period">{role.period}</span>
-          </div>
-
-          <h3 className="bc-role">{role.role}</h3>
-          <p className="bc-org">
-            {role.org}
-            {role.location && <span className="bc-loc"> · {role.location}</span>}
-          </p>
-
-          <p className="bc-summary">{role.summary}</p>
-
-          <div className="bc-foot">
-            <ul className="bc-chips" aria-label="Highlights">
-              {role.highlights.map((tag) => (
-                <li key={tag} className="bc-chip">
-                  {tag}
-                </li>
-              ))}
-            </ul>
-
-            {role.photos.length > 0 && (
-              <button
-                type="button"
-                className="bc-photo-btn"
-                onClick={() => onOpen(role)}
-                aria-label={`View photos from ${role.org}`}
-              >
-                {role.photos.length > 1 ? `${role.photos.length} photos` : "View photo"} ↗
-              </button>
-            )}
-          </div>
-        </div>
-
-        {firstPhoto && (
-          <button
-            type="button"
-            className="bc-thumb"
-            onClick={() => onOpen(role)}
-            aria-label={`Open photo from ${role.org}`}
-          >
-            <Image src={firstPhoto.src} alt={firstPhoto.alt} fill sizes="(max-width: 900px) 90vw, 280px" />
-          </button>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function InterestCard({ item, step }: { item: BeyondInterest; step: number }) {
-  return (
-    <article className="bc-interest bc-up" style={{ "--s": step } as React.CSSProperties}>
-      <span className="bc-interest-icon" aria-hidden="true">
-        <InterestIcon kind={item.icon} />
-      </span>
-      <h3 className="bc-interest-title">{item.title}</h3>
-      <p className="bc-interest-note">{item.note}</p>
-    </article>
-  );
-}
-
-function RoleIcon({ category }: { category: BeyondRole["category"] }) {
-  switch (category) {
-    case "Research Lab":
-      return (
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M6 2.5h4M7 2.5v3.8L3.8 12a1.2 1.2 0 0 0 1 1.8h6.4a1.2 1.2 0 0 0 1-1.8L9 6.3V2.5" />
-        </svg>
-      );
-    case "Volunteering":
-      return (
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 13.5s-5-3.2-5-6.7A2.8 2.8 0 0 1 8 4.9a2.8 2.8 0 0 1 5 1.9c0 3.5-5 6.7-5 6.7Z" />
-        </svg>
-      );
-    case "Leadership":
-      return (
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 2 9.8 5.8l4.2.5-3 2.9.8 4.1L8 11.3l-3.8 2 .8-4.1-3-2.9 4.2-.5L8 2Z" />
-        </svg>
-      );
-    case "Exhibition":
-    default:
-      return (
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="2.2" y="3" width="11.6" height="8" rx="1.6" />
-          <path d="M5.5 13.5h5M8 11v2.5" />
-        </svg>
-      );
-  }
-}
-
-function InterestIcon({ kind }: { kind: BeyondInterest["icon"] }) {
+function MomentIcon({ kind }: { kind: GalleryItem["icon"] }) {
   switch (kind) {
+    case "expo":
+      return (
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4.5" width="18" height="12" rx="2.2" />
+          <path d="M8.5 20h7M12 16.5V20" />
+        </svg>
+      );
+    case "medal":
+      return (
+        <svg viewBox="0 0 24 24">
+          <path d="M8 3h3l2.2 5.5M16 3h-3l-2.2 5.5" />
+          <circle cx="12" cy="14.5" r="5.8" />
+          <path d="m12 11.7.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3.9-1.8Z" />
+        </svg>
+      );
+    case "lab":
+      return (
+        <svg viewBox="0 0 24 24">
+          <path d="M9 3.5h6M10.5 3.5v5.8L5.6 18a1.8 1.8 0 0 0 1.5 2.7h9.8a1.8 1.8 0 0 0 1.5-2.7l-4.9-8.7V3.5" />
+          <path d="M8 15.5h8" />
+        </svg>
+      );
     case "music":
       return (
         <svg viewBox="0 0 24 24">
@@ -188,27 +349,25 @@ function InterestIcon({ kind }: { kind: BeyondInterest["icon"] }) {
           <circle cx="16.5" cy="16" r="2.5" />
         </svg>
       );
-    case "athletics":
+    case "relief":
       return (
         <svg viewBox="0 0 24 24">
-          <circle cx="14.5" cy="5.5" r="2" />
-          <path d="M7 19.5 10.5 14l2.5 2 2-4.5-3.2-1.8-3 2.3M14.5 11.5l3.5 1M12.5 16l2.5 4" />
+          <path d="M12 20.5s-7.5-4.7-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.3-7.5 10-7.5 10Z" />
         </svg>
       );
-    case "community":
+    case "rotaract":
       return (
         <svg viewBox="0 0 24 24">
-          <circle cx="9" cy="8.5" r="2.8" />
-          <circle cx="16.5" cy="9.5" r="2.2" />
-          <path d="M3.8 18.5a5.2 5.2 0 0 1 10.4 0M14.5 18.5a4 4 0 0 1 5.7-3.4" />
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M3.8 12h16.4M12 3.5a12.5 12.5 0 0 1 0 17M12 3.5a12.5 12.5 0 0 0 0 17" />
         </svg>
       );
-    case "camera":
+    case "stage":
     default:
       return (
         <svg viewBox="0 0 24 24">
-          <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" />
-          <circle cx="12" cy="13" r="3.4" />
+          <path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3Z" />
+          <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5M8.5 20.5h7" />
         </svg>
       );
   }

@@ -49,7 +49,12 @@ export async function POST(request: Request) {
   }
 
   const { name, email, message, website } = parsed.data;
-  if (website) return Response.json({ ok: true });
+  if (website) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("Contact honeypot triggered; skipped Resend delivery.");
+    }
+    return Response.json({ ok: true });
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
