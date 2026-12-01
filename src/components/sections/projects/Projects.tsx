@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projects, type Project } from "@/data/profile";
 import { GithubIcon } from "@/components/ui/SocialIcons";
+import Lightbox from "@/components/ui/Lightbox";
 import SectionHeader from "@/components/ui/SectionHeader";
 import "./projects.css";
 
@@ -21,6 +22,7 @@ export default function Projects() {
   const total = projects.length;
   const [index, setIndex] = useState(0);
   const [first, setFirst] = useState(0); // first project shown in the list window
+  const [preview, setPreview] = useState<{ src: string; alt: string; name: string } | null>(null);
   const touchX = useRef<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const current = projects[index];
@@ -33,11 +35,26 @@ export default function Projects() {
     list.scrollTo({ left: tab.offsetLeft - list.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
   }, [index]);
 
+  // allow other sections (e.g. Achievements "Built TrustLens LK →") to jump directly to a specific project card
+  useEffect(() => {
+    const onSelect = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const target = projects.findIndex((p) => p.id === id);
+      if (target < 0) return;
+      setIndex(target);
+      const maxFirst = Math.max(0, total - VISIBLE);
+      setFirst(Math.max(0, Math.min(maxFirst, target - Math.floor(VISIBLE / 2))));
+    };
+    window.addEventListener("portfolio:select-project", onSelect);
+    return () => window.removeEventListener("portfolio:select-project", onSelect);
+  }, [total]);
+
   const go = (target: number) => {
     const i = ((target % total) + total) % total;
     setIndex(i);
-    // keep the chosen project inside the visible window
-    setFirst((f) => (i < f ? i : i >= f + VISIBLE ? i - VISIBLE + 1 : f));
+    // keep the chosen project centered inside the visible window when possible
+    const maxFirst = Math.max(0, total - VISIBLE);
+    setFirst(Math.max(0, Math.min(maxFirst, i - Math.floor(VISIBLE / 2))));
   };
 
   const hiddenAbove = first;
@@ -48,12 +65,13 @@ export default function Projects() {
       <SectionHeader
         id="projects"
         title="Things I've built"
-        sub="From a multi-branch restaurant platform to a chess board that moves its own pieces."
+        sub="From enterprise microservices and cybersecurity to a chess board that moves its own pieces."
       />
 
       <div
         className="pj-deck"
         onKeyDown={(e) => {
+          if (preview) return;
           if (e.key === "ArrowRight" || e.key === "ArrowDown") go(index + 1);
           else if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(index - 1);
           else return;
@@ -127,15 +145,44 @@ export default function Projects() {
           }}
         >
           {/* key = project id: a new card mounts (and animates in) each time */}
-          <ProjectCard key={current.id} project={current} />
+          <ProjectCard
+            key={current.id}
+            project={current}
+            onPreview={(img) => setPreview({ src: img.src, alt: img.alt, name: current.name })}
+          />
         </div>
       </div>
+
+      {preview && (
+        <Lightbox
+          photos={[{ src: preview.src, alt: preview.alt }]}
+          label={`${preview.name} UI screenshot`}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </section>
   );
 }
 
-function ProjectCard({ project: p }: { project: Project }) {
-  const host = p.links.live ? new URL(p.links.live).host : p.links.github?.replace("https://", "");
+function ProjectCard({
+  project: p,
+  onPreview,
+}: {
+  project: Project;
+  onPreview: (img: NonNullable<Project["image"]>) => void;
+}) {
+  const isFuture = p.type === "Future project" || p.status === "Future idea" || p.status === "Upcoming";
+  const repoUrl = p.links.github ?? p.links.githubFrontend ?? p.links.githubBackend;
+  const hasLinks = Boolean(p.links.github || p.links.githubFrontend || p.links.githubBackend || p.links.live);
+  const host = p.links.live
+    ? new URL(p.links.live).host
+    : repoUrl
+      ? repoUrl.replace("https://", "")
+      : isFuture
+        ? `${p.id} · future project`
+        : p.id === "portfolio"
+          ? "isuru-portfolio · you are here"
+          : p.id;
 
   return (
     <article id="pj-panel" role="tabpanel" aria-labelledby={`pj-tab-${p.id}`} className="pj-card">
@@ -148,16 +195,37 @@ function ProjectCard({ project: p }: { project: Project }) {
             <span />
             <p>{host}</p>
           </div>
-          <div className="pj-view">
-            {p.image ? (
-              <Image src={p.image.src} alt={p.image.alt} fill sizes="(max-width: 900px) 92vw, 480px" />
-            ) : (
-              <div className="pj-ph" aria-hidden="true">
+          {p.image ? (
+            <button
+              type="button"
+              className="pj-view pj-view-shot"
+              onClick={() => onPreview(p.image!)}
+              aria-label={`Inspect ${p.name} UI screenshot`}
+            >
+              <Image
+                src={p.image.src}
+                alt={p.image.alt}
+                width={p.image.width}
+                height={p.image.height}
+                unoptimized
+                draggable={false}
+              />
+              <span className="pj-zoom" aria-hidden="true">
+                <svg viewBox="0 0 16 16">
+                  <path d="M9.5 2.5h4v4M13.5 2.5 8.5 7.5M6.5 13.5h-4v-4M2.5 13.5l5-5" />
+                </svg>
+                view
+              </span>
+            </button>
+          ) : (
+            <div className="pj-view">
+              <div className="pj-ph" data-future={isFuture || undefined} aria-hidden="true">
+                {isFuture && <span className="pj-ph-tag">Future Project Idea</span>}
                 <b>{p.name}</b>
-                <span>screenshot coming soon</span>
+                <span>{isFuture ? "concept & blueprint · planned next build" : "screenshot coming soon"}</span>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <ul className="pj-tech" aria-label="Built with">
@@ -175,30 +243,46 @@ function ProjectCard({ project: p }: { project: Project }) {
           ))}
         </ul>
 
-        <div className="pj-links">
-          {p.links.github && (
-            <a className="pj-btn" href={p.links.github} target="_blank" rel="noopener">
-              <GithubIcon />
-              GitHub
-            </a>
-          )}
-          {p.links.live && (
-            <a className="pj-btn pj-btn-live" href={p.links.live} target="_blank" rel="noopener">
-              Live site
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M5 11 11 5M6 5h5v5" />
-              </svg>
-            </a>
-          )}
-        </div>
+        {hasLinks && (
+          <div className="pj-links">
+            {p.links.github && (
+              <a className="pj-btn" href={p.links.github} target="_blank" rel="noopener">
+                <GithubIcon />
+                GitHub
+              </a>
+            )}
+            {p.links.githubFrontend && (
+              <a className="pj-btn" href={p.links.githubFrontend} target="_blank" rel="noopener">
+                <GithubIcon />
+                Frontend
+              </a>
+            )}
+            {p.links.githubBackend && (
+              <a className="pj-btn" href={p.links.githubBackend} target="_blank" rel="noopener">
+                <GithubIcon />
+                Backend
+              </a>
+            )}
+            {p.links.live && (
+              <a className="pj-btn pj-btn-live" href={p.links.live} target="_blank" rel="noopener">
+                Live site
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M5 11 11 5M6 5h5v5" />
+                </svg>
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
       {/* right: what it is and what Isuru built */}
       <div className="pj-body">
         <p className="pj-meta">
-          <span className="pj-type">{p.type}</span>
+          <span className="pj-type" data-future={isFuture || undefined}>
+            {p.type}
+          </span>
           {p.status && (
-            <span className="pj-status">
+            <span className="pj-status" data-kind={isFuture ? "upcoming" : "active"}>
               <i aria-hidden="true" />
               {p.status}
             </span>
@@ -209,7 +293,9 @@ function ProjectCard({ project: p }: { project: Project }) {
         <p className="pj-sub">{p.subtitle}</p>
         <p className="pj-context">{p.context}</p>
 
-        <ul className="pj-built">
+        {isFuture && <p className="pj-plan-label">Planned Concept &amp; Architecture</p>}
+
+        <ul className="pj-built" data-future={isFuture || undefined}>
           {p.built.map((b) => (
             <li key={b}>{b}</li>
           ))}
