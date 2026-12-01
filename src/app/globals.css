@@ -6,32 +6,33 @@
    data-theme="dark" | "light" on <html> before first paint.
    ========================================================= */
 :root {
-  --bg: #090b10;
-  --bg-2: #0f1218;
-  --surface: #151922;
-  --surface-2: #1b202b;
-  --line: #252b37;
-  --line-2: #343c4c;
-  --fg: #edeff4;
-  --muted: #959daf;
-  --faint: #5f677a;
-  --accent: #6f8dff;
-  --accent-ink: #0a0c12;
-  --warm: #ff9e64;
-  --ok: #5ad7a1;
-  --violet: #b694ff;
-  --glow-a: rgba(111, 141, 255, 0.32);
-  --glow-b: rgba(255, 158, 100, 0.16);
+  --bg: #090c12;
+  --bg-2: #0f141e;
+  --surface: #131926;
+  --surface-2: #192132;
+  --line: #1d2638;
+  --line-2: #253046;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --accent: #60a5fa;
+  --accent-2: #3b82f6;
+  --accent-ink: #090c12;
+  --warm: #f87171;
+  --ok: #34d399;
+  --violet: #93c5fd;
+  --glow-a: rgba(96, 165, 250, 0.16);
+  --glow-b: rgba(96, 165, 250, 0.07);
 
   /* the boot screen is always black, in both themes */
   --boot-bg: #040507;
   --boot-fg: #e9ecf2;
   --boot-dim: #6b7283;
 
-  /* fonts come from next/font variables set in layout.tsx (the second value is a fallback) */
+  /* fonts come from next/font variables set in layout.tsx (use DM Sans cleanly everywhere for body & labels) */
   --f-display: var(--font-sora, "Sora"), "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --f-body: var(--font-dm-sans, "DM Sans"), "Segoe UI", system-ui, -apple-system, sans-serif;
-  --f-mono: var(--font-jetbrains, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-mono: var(--f-body);
   --f-si: var(--font-sinhala, "Noto Sans Sinhala"), "Iskoola Pota", sans-serif;
   --f-ta: var(--font-tamil, "Noto Sans Tamil"), "Latha", sans-serif;
 
@@ -39,22 +40,23 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f2f3f7;
-  --bg-2: #e9ebf1;
+  --bg: #f8fafc;
+  --bg-2: #f1f5f9;
   --surface: #ffffff;
-  --surface-2: #f6f7fa;
-  --line: #dadee7;
-  --line-2: #c4cad7;
-  --fg: #11141b;
-  --muted: #535b6d;
-  --faint: #8890a2;
-  --accent: #2e56e6;
+  --surface-2: #f8fafc;
+  --line: #e8edf4;
+  --line-2: #dce3ee;
+  --fg: #0f172a;
+  --muted: #475569;
+  --faint: #64748b;
+  --accent: #2563eb;
+  --accent-2: #1d4ed8;
   --accent-ink: #ffffff;
-  --warm: #d0561a;
-  --ok: #11845a;
-  --violet: #7444d6;
-  --glow-a: rgba(46, 86, 230, 0.2);
-  --glow-b: rgba(208, 86, 26, 0.12);
+  --warm: #dc2626;
+  --ok: #059669;
+  --violet: #3b82f6;
+  --glow-a: rgba(37, 99, 235, 0.14);
+  --glow-b: rgba(37, 99, 235, 0.06);
   color-scheme: light;
 }
 
@@ -83,8 +85,48 @@ html {
   background: var(--bg);
 }
 
+/* Sleek, thin, theme-matched custom scrollbar (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  border-right-width: 2px;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--faint) 52%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--accent) 72%, var(--muted));
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox fallback (scoped so Chromium keeps the sleek ::-webkit-scrollbar above) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--faint) 55%, transparent) transparent;
+  }
+}
+
 body {
   margin: 0;
+  padding-right: var(--sbw, 0px);
   background: var(--bg);
   color: var(--fg);
   font-family: var(--f-body);
@@ -94,6 +136,29 @@ body {
   transition:
     background-color 0.3s ease,
     color 0.3s ease;
+}
+
+main,
+.ft {
+  position: relative;
+  z-index: 1;
+}
+
+main {
+  overflow-x: clip;
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+/* Protect all portfolio images from drag-to-save and mobile long-press save menus */
+img,
+picture {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 :focus-visible {

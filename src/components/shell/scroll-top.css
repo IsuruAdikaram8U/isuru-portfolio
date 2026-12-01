@@ -5,7 +5,7 @@
 .st-btn {
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   position: fixed;
-  right: max(24px, env(safe-area-inset-right));
+  right: calc(max(24px, env(safe-area-inset-right)) + var(--sbw, 0px));
   bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 45;
   display: grid;
@@ -14,7 +14,7 @@
   height: 46px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--line-2) 60%, transparent);
+  border: 2px solid color-mix(in srgb, var(--line-2) 75%, transparent);
   background: color-mix(in srgb, var(--bg-2) 78%, transparent);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
@@ -69,13 +69,13 @@
 .st-track {
   fill: none;
   stroke: color-mix(in srgb, var(--line) 55%, transparent);
-  stroke-width: 1.5;
+  stroke-width: 2.2;
 }
 
 .st-fill {
   fill: none;
   stroke: color-mix(in srgb, var(--fg) 75%, transparent);
-  stroke-width: 1.6;
+  stroke-width: 2.4;
   stroke-linecap: round;
   transition: stroke 0.25s ease;
 }

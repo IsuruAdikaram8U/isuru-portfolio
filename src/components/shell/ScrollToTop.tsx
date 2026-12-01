@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useOS } from "@/store/useOS";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { scrollToTop } from "@/lib/scroll";
 import "./scroll-top.css";
 
 const RING_R = 21;
@@ -72,8 +73,7 @@ export default function ScrollToTop() {
   }, []);
 
   const handleClick = () => {
-    history.replaceState(null, "", location.pathname);
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    scrollToTop(reduce);
 
     if (!reduce) {
       setScrollingUp(true);

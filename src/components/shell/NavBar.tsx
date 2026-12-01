@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LINKS, SECTIONS, type SectionId } from "@/data/site";
 import { useOS } from "@/store/useOS";
 import { scrollToSection } from "@/lib/scroll";
+import { lockScroll } from "@/lib/scrollLock";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import ThemeToggle from "./ThemeToggle";
 import "./nav.css";
@@ -96,15 +97,14 @@ export default function NavBar() {
   // --- mobile menu: lock the page, close on Esc, close when the screen gets wide ---
   useEffect(() => {
     if (!menuOpen) return;
-    const html = document.documentElement;
-    html.style.overflow = "hidden";
+    const unlock = lockScroll();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     const wide = window.matchMedia("(min-width: 1180px)");
     const onWide = () => wide.matches && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     wide.addEventListener("change", onWide);
     return () => {
-      html.style.overflow = "";
+      unlock();
       window.removeEventListener("keydown", onKey);
       wide.removeEventListener("change", onWide);
     };
@@ -114,6 +114,7 @@ export default function NavBar() {
     e.preventDefault();
     setMenuOpen(false);
     document.documentElement.style.overflow = ""; // unlock right away so the scroll can run
+    document.documentElement.style.removeProperty("--sbw");
     scrollToSection(id);
   };
 
@@ -189,7 +190,6 @@ export default function NavBar() {
           ))}
         </nav>
         <div className="nv-sheet-foot" style={{ "--i": SECTIONS.length } as React.CSSProperties}>
-          <ThemeToggle />
           <a className="nv-icon" href={LINKS.github} target="_blank" rel="noopener" aria-label="GitHub">
             <GithubIcon />
           </a>

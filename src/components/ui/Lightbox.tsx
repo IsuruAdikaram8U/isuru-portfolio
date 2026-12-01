@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { Photo } from "@/data/profile";
+import { useModalBack } from "@/hooks/useModalBack";
+import { lockScroll } from "@/lib/scrollLock";
 import "./ui.css";
 
 type Props = { photos: Photo[]; start?: number; label: string; onClose: () => void };
@@ -17,12 +20,12 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
   const many = photos.length > 1;
   const photo = photos[i];
 
+  useModalBack(onClose);
+
   useEffect(() => {
-    const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
-    html.style.overflow = "hidden";
+    const unlock = lockScroll();
     const opener = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -31,17 +34,18 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      html.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener("keydown", onKey);
-      opener?.focus(); // give focus back to whatever opened the viewer
+      opener?.focus({ preventScroll: true }); // give focus back without nudging scroll
     };
   }, [onClose, photos.length]);
 
-  if (!photo) return null;
+  if (!photo || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       className="lb"
+      data-many={many || undefined}
       role="dialog"
       aria-modal="true"
       aria-label={label}
@@ -98,6 +102,7 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
           </button>
         </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

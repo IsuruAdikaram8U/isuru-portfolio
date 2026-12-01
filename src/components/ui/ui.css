@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin: 0 auto 48px;
+  margin: 0 auto 36px;
   max-width: 760px;
 }
 
@@ -17,7 +17,7 @@
   align-items: flex-start;
   text-align: left;
   max-width: 1120px;
-  margin: 0 auto 56px;
+  margin: 0 auto 40px;
 }
 
 .ui-head > * {
@@ -66,11 +66,12 @@
 .ui-head-title {
   margin: 0;
   font-family: var(--f-display);
-  font-size: clamp(40px, 5.4vw, 72px);
+  font-size: clamp(30px, 5.4vw, 72px);
   font-weight: 800;
   letter-spacing: -0.045em;
-  line-height: 1.02;
+  line-height: 1.04;
   color: var(--fg);
+  text-wrap: balance;
 }
 
 .ui-head-sub {
@@ -81,15 +82,16 @@
   color: var(--muted);
 }
 
-/* ---------- lightbox (full-screen photo viewer) ---------- */
+/* ---------- lightbox (full-screen photo viewer, portaled to body above navbar) ---------- */
 .lb {
   position: fixed;
   inset: 0;
-  z-index: 80; /* above the nav bar (50), below the intro (100) */
+  z-index: 120;
   display: grid;
   place-items: center;
+  height: 100dvh;
   padding: 72px 84px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   animation: lb-fade 0.3s ease both;
@@ -150,7 +152,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
@@ -172,14 +174,16 @@
 }
 
 .lb-close {
-  top: 18px;
-  right: 18px;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 3;
 }
 
 .lb-prev,
 .lb-next {
   top: 50%;
   translate: 0 -50%;
+  z-index: 3;
 }
 
 .lb-prev {
@@ -192,13 +196,28 @@
 
 @media (max-width: 640px) {
   .lb {
-    padding: 72px 12px 24px;
+    padding: max(72px, calc(env(safe-area-inset-top) + 60px)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .lb[data-many="true"] {
+    padding-bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
+  }
+
+  .lb-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lb-caption {
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
   }
 
   .lb-prev,
   .lb-next {
     top: auto;
-    bottom: 18px;
+    bottom: max(18px, env(safe-area-inset-bottom));
     translate: none;
   }
 }
