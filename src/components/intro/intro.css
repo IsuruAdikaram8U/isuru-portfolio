@@ -121,6 +121,10 @@
   --lf: brightness(1);
   --df: blur(0);
   position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
   translate: -50% -50%;
   filter: var(--lf) var(--df);
   animation: ios-float 12s ease-in-out infinite alternate;
@@ -280,31 +284,99 @@
   }
 }
 
-/* ---------- phones: face behind the text, text at the bottom ---------- */
+/* ---------- phones: centered binary portrait, centered greeting below, icons framing all edges ---------- */
 @media (max-width: 760px) {
+  .ios-os {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 2.6vh, 26px);
+    padding: max(20px, env(safe-area-inset-top, 0px)) 24px
+      max(28px, env(safe-area-inset-bottom, 0px));
+  }
+
   .ios-portrait {
-    width: 100%;
-    opacity: 0.5;
-  }
-  .ios-portrait canvas {
-    width: 100vw;
-    height: 100vw;
-  }
-  .ios-copy {
-    left: max(24px, env(safe-area-inset-left, 0px));
-    right: 24px;
-    top: auto;
-    bottom: max(10vh, calc(env(safe-area-inset-bottom, 0px) + 40px));
-    transform: none;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    z-index: 2;
     width: auto;
+    height: auto;
+    align-items: center;
+    opacity: 0.96;
+    transform-origin: 50% 50%;
   }
+
+  .ios-portrait canvas {
+    width: min(72vw, 39dvh, 320px);
+    height: min(72vw, 39dvh, 320px);
+    mask-image: radial-gradient(
+      ellipse 78% 82% at 50% 46%,
+      #000 58%,
+      transparent 100%
+    );
+    -webkit-mask-image: radial-gradient(
+      ellipse 78% 82% at 50% 46%,
+      #000 58%,
+      transparent 100%
+    );
+  }
+
+  .ios-copy {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    max-width: 340px;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .ios-hello {
+    font-size: clamp(56px, 16vw, 84px);
+  }
+
+  .ios-welcome {
+    margin-top: 12px;
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+
   .ios-scroll-cue {
-    margin-top: 36px;
+    margin-top: 24px;
   }
-  .ios-depth-2 {
-    display: none;
+
+  .ios-vignette {
+    opacity: 0.45;
   }
+
   .ios-tech {
-    opacity: 0.6;
+    opacity: 0.95;
+  }
+
+  .ios-tech-icon {
+    left: var(--mx);
+    top: var(--my);
+    width: calc(var(--s) * 0.78);
+    height: calc(var(--s) * 0.78);
+  }
+
+  .ios-depth-0 {
+    opacity: 0.9;
+  }
+
+  .ios-depth-1 {
+    opacity: 0.68;
+  }
+
+  .ios-depth-2 {
+    opacity: 0.44;
+  }
+
+  .ios-m-hide {
+    display: none;
   }
 }
