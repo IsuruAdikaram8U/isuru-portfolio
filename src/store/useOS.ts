@@ -32,8 +32,8 @@ export function applyTheme(theme: Theme) {
 
 /** The theme that is showing right now (saved choice, or what the inline script picked). */
 export function currentTheme(): Theme {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export const useOS = create<OSState>()(

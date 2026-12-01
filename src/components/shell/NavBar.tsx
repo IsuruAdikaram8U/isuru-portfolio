@@ -5,6 +5,7 @@ import { LINKS, SECTIONS, type SectionId } from "@/data/site";
 import { useOS } from "@/store/useOS";
 import { scrollToSection } from "@/lib/scroll";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import ThemeToggle from "./ThemeToggle";
 import "./nav.css";
 
 /**
@@ -146,7 +147,8 @@ export default function NavBar() {
           </nav>
 
           <div className="nv-actions">
-            <a className="nv-cta" href={LINKS.cv} target="_blank" rel="noopener">
+            <ThemeToggle />
+            <a className="nv-cta" href={LINKS.cv} download="Isuru_Adikaram_SE_Intern_CV.pdf">
               <span>Resume</span>
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" />
@@ -187,13 +189,14 @@ export default function NavBar() {
           ))}
         </nav>
         <div className="nv-sheet-foot" style={{ "--i": SECTIONS.length } as React.CSSProperties}>
+          <ThemeToggle />
           <a className="nv-icon" href={LINKS.github} target="_blank" rel="noopener" aria-label="GitHub">
             <GithubIcon />
           </a>
           <a className="nv-icon" href={LINKS.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
             <LinkedinIcon />
           </a>
-          <a className="nv-cta" href={LINKS.cv} target="_blank" rel="noopener">
+          <a className="nv-cta" href={LINKS.cv} download="Isuru_Adikaram_SE_Intern_CV.pdf">
             <span>Resume</span>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" />

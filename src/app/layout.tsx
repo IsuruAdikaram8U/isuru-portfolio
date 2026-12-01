@@ -15,17 +15,17 @@ export const metadata: Metadata = {
 };
 
 /**
- * Runs before the first paint: picks the saved theme (or the system theme) and sets
+ * Runs before the first paint: picks the saved theme (defaulting to light) and sets
  * <html data-theme="...">, so the page never flashes in the wrong colours.
  * It reads the same localStorage key as the zustand store (src/store/useOS.ts).
  */
-const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem("isuru-portfolio")||"null");var t=s&&s.state&&s.state.theme;if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem("isuru-portfolio")||"null");var t=s&&s.state&&s.state.theme;if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable} ${sinhala.variable} ${tamil.variable}`}
     >
