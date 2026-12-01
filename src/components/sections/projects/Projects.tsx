@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projects, type Project } from "@/data/profile";
+import { useSwipe } from "@/hooks/useSwipe";
 import { GithubIcon } from "@/components/ui/SocialIcons";
 import Lightbox from "@/components/ui/Lightbox";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -23,7 +24,6 @@ export default function Projects() {
   const [index, setIndex] = useState(0);
   const [first, setFirst] = useState(0); // first project shown in the list window
   const [preview, setPreview] = useState<{ src: string; alt: string; name: string } | null>(null);
-  const touchX = useRef<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const current = projects[index];
 
@@ -56,6 +56,11 @@ export default function Projects() {
     const maxFirst = Math.max(0, total - VISIBLE);
     setFirst(Math.max(0, Math.min(maxFirst, i - Math.floor(VISIBLE / 2))));
   };
+
+  const deckSwipe = useSwipe({
+    onSwipeLeft: () => go(index + 1),
+    onSwipeRight: () => go(index - 1),
+  });
 
   const hiddenAbove = first;
   const hiddenBelow = Math.max(0, total - first - VISIBLE);
@@ -133,17 +138,7 @@ export default function Projects() {
         </div>
 
         {/* ---------- right: the card, with two cards peeking out underneath ---------- */}
-        <div
-          className="pj-pile"
-          style={{ "--tint": current.accent } as React.CSSProperties}
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
-          onTouchEnd={(e) => {
-            if (touchX.current === null) return;
-            const dx = e.changedTouches[0].clientX - touchX.current;
-            touchX.current = null;
-            if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-          }}
-        >
+        <div className="pj-pile" style={{ "--tint": current.accent } as React.CSSProperties} {...deckSwipe}>
           {/* key = project id: a new card mounts (and animates in) each time */}
           <ProjectCard
             key={current.id}

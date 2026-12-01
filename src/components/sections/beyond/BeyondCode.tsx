@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { beyondGallery, type GalleryItem } from "@/data/profile";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useSwipe } from "@/hooks/useSwipe";
 import SectionHeader from "@/components/ui/SectionHeader";
 import "./beyond.css";
 
@@ -32,6 +33,8 @@ export default function BeyondCode() {
   const visibleRef = useRef(true);
   const offsetRef = useRef(0);
   const velRef = useRef(BASE_SPEED);
+  const dragRef = useRef<{ startX: number; startY: number; lastX: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
 
   // Only duplicate when gallery is short; with 12+ photos a single pass wraps seamlessly across wide screens
   const loopItems = useMemo(() => {
@@ -139,6 +142,11 @@ export default function BeyondCode() {
 
   const closeSpotlight = useCallback(() => setSelectedIndex(null), []);
 
+  const spotSwipe = useSwipe({
+    onSwipeLeft: () => stepSelected(1),
+    onSwipeRight: () => stepSelected(-1),
+  });
+
   // Keyboard shortcuts when spotlight is open
   useEffect(() => {
     if (selectedIndex === null) return;
@@ -169,6 +177,7 @@ export default function BeyondCode() {
             className="bc-spot"
             style={{ "--tint": selected.accent } as React.CSSProperties}
             aria-live="polite"
+            {...spotSwipe}
           >
             <div className="bc-spot-media">
               <div key={selected.id} className="bc-spot-stage" data-dir={dir}>
@@ -251,11 +260,42 @@ export default function BeyondCode() {
       {/* Continuous 3D Curved Slideshow Ribbon */}
       <div
         className="bc-ribbon"
+        style={{ touchAction: "pan-y" }}
         onPointerEnter={(e) => {
           if (e.pointerType === "mouse") hoveredRef.current = true;
         }}
         onPointerLeave={(e) => {
           if (e.pointerType === "mouse") hoveredRef.current = false;
+        }}
+        onTouchStart={(e) => {
+          if (e.touches.length !== 1) return;
+          const t = e.touches[0];
+          dragRef.current = { startX: t.clientX, startY: t.clientY, lastX: t.clientX, moved: false };
+          suppressClickRef.current = false;
+        }}
+        onTouchMove={(e) => {
+          const d = dragRef.current;
+          if (!d || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const totalDx = t.clientX - d.startX;
+          const totalDy = t.clientY - d.startY;
+          if (!d.moved) {
+            if (Math.abs(totalDx) < 8 || Math.abs(totalDx) <= Math.abs(totalDy)) return;
+            d.moved = true;
+            hoveredRef.current = true;
+            suppressClickRef.current = true;
+          }
+          const stepDx = t.clientX - d.lastX;
+          d.lastX = t.clientX;
+          offsetRef.current -= stepDx * 1.25;
+        }}
+        onTouchEnd={() => {
+          dragRef.current = null;
+          hoveredRef.current = false;
+        }}
+        onTouchCancel={() => {
+          dragRef.current = null;
+          hoveredRef.current = false;
         }}
       >
         <div ref={stageRef} className="bc-stage" role="list" aria-label="University photo slideshow">
@@ -275,7 +315,13 @@ export default function BeyondCode() {
                   className="bc-card"
                   style={{ "--tint": item.accent } as React.CSSProperties}
                   data-active={isSelected}
-                  onClick={() => selectPhoto(sourceIndex)}
+                  onClick={() => {
+                    if (suppressClickRef.current) {
+                      suppressClickRef.current = false;
+                      return;
+                    }
+                    selectPhoto(sourceIndex);
+                  }}
                   aria-pressed={isSelected}
                   aria-label={`Display ${item.title}`}
                 >

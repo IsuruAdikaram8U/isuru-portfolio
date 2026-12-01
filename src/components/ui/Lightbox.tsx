@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { Photo } from "@/data/profile";
 import { useModalBack } from "@/hooks/useModalBack";
+import { useSwipe } from "@/hooks/useSwipe";
 import { lockScroll } from "@/lib/scrollLock";
 import "./ui.css";
 
@@ -21,6 +22,12 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
   const photo = photos[i];
 
   useModalBack(onClose);
+
+  const swipe = useSwipe({
+    onSwipeLeft: many ? () => setI((n) => (n + 1) % photos.length) : undefined,
+    onSwipeRight: many ? () => setI((n) => (n - 1 + photos.length) % photos.length) : undefined,
+    onSwipeDown: onClose,
+  });
 
   useEffect(() => {
     const unlock = lockScroll();
@@ -52,7 +59,7 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
       onClick={onClose}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <figure className="lb-figure" onClick={(e) => e.stopPropagation()}>
+      <figure className="lb-figure" onClick={(e) => e.stopPropagation()} {...swipe}>
         <div className="lb-frame">
           <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" unoptimized draggable={false} />
         </div>

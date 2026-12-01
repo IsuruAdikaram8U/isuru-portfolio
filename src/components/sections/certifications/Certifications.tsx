@@ -6,6 +6,7 @@ import Image from "next/image";
 import { certifications, type Certification, type CertificationCategory } from "@/data/profile";
 import { useInView } from "@/hooks/useInView";
 import { useModalBack } from "@/hooks/useModalBack";
+import { useSwipe } from "@/hooks/useSwipe";
 import { lockScroll } from "@/lib/scrollLock";
 import SectionHeader from "@/components/ui/SectionHeader";
 import "./certifications.css";
@@ -250,6 +251,12 @@ function CertificateModal({
 
   useModalBack(onClose);
 
+  const modalSwipe = useSwipe({
+    onSwipeLeft: total > 1 ? onNext : undefined,
+    onSwipeRight: total > 1 ? onPrev : undefined,
+    onSwipeDown: onClose,
+  });
+
   // Preload neighbouring certificates for instant, flicker-free switching
   useEffect(() => {
     if (total <= 1) return;
@@ -292,7 +299,7 @@ function CertificateModal({
       onClick={onClose}
       onContextMenu={blockContext}
     >
-      <div className="ce-modal-box" onClick={(e) => e.stopPropagation()}>
+      <div className="ce-modal-box" onClick={(e) => e.stopPropagation()} {...modalSwipe}>
         <div className="ce-modal-head">
           <div key={cert.id} className="ce-modal-title-wrap">
             <h3 className="ce-modal-title">{cert.title}</h3>
