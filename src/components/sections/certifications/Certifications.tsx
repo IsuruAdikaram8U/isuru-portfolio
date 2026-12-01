@@ -1,0 +1,393 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { certifications, type Certification, type CertificationCategory } from "@/data/profile";
+import { useInView } from "@/hooks/useInView";
+import SectionHeader from "@/components/ui/SectionHeader";
+import "./certifications.css";
+
+type Filter = "All" | CertificationCategory;
+
+const FILTERS: Filter[] = ["All", "Cloud & Security", "Networking", "Web & Programming"];
+
+/**
+ * Certifications: horizontal scrollable shelf of framed certificate cards.
+ * - Each card has the red certificate ribbon seal pinned to its top-left corner,
+ *   a clear description of what the course covered, and opens the real certificate
+ *   (image or PDF) in a full-screen viewer modal on click.
+ */
+export default function Certifications() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapRef, 0.1);
+
+  const [filter, setFilter] = useState<Filter>("All");
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+  const [viewer, setViewer] = useState<{ index: number; dir: -1 | 0 | 1 } | null>(null);
+
+  const items = useMemo(
+    () => (filter === "All" ? certifications : certifications.filter((c) => c.category === filter)),
+    [filter],
+  );
+
+  const syncScrollButtons = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const raf = requestAnimationFrame(syncScrollButtons);
+    el.addEventListener("scroll", syncScrollButtons, { passive: true });
+    window.addEventListener("resize", syncScrollButtons);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", syncScrollButtons);
+      window.removeEventListener("resize", syncScrollButtons);
+    };
+  }, [items, syncScrollButtons]);
+
+  const selectFilter = (next: Filter) => {
+    setFilter(next);
+    setViewer(null);
+    trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  };
+
+  const scrollByCard = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>(".ce-card");
+    const step = card ? card.offsetWidth + 28 : el.clientWidth * 0.8;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
+
+  const closeViewer = useCallback(() => setViewer(null), []);
+  const stepViewer = useCallback(
+    (delta: -1 | 1) => {
+      setViewer((v) => (v === null ? null : { index: (v.index + delta + items.length) % items.length, dir: delta }));
+    },
+    [items.length],
+  );
+
+  const countFor = (f: Filter) =>
+    f === "All" ? certifications.length : certifications.filter((c) => c.category === f).length;
+
+  return (
+    <section id="certifications" className="ce" aria-labelledby="certifications-title">
+      <SectionHeader
+        id="certifications"
+        title="Certifications"
+        sub={`${certifications.length} completed courses and credentials across cloud, networking, security, and web development. Click any card to view the certificate.`}
+      />
+
+      <div ref={wrapRef} className="ce-wrap" data-in={inView}>
+        {/* Top bar: category filters + horizontal scroll arrows */}
+        <div className="ce-bar">
+          <div className="ce-filters" role="group" aria-label="Filter certifications by category">
+            {FILTERS.map((f) => {
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  className="ce-filter"
+                  aria-pressed={active}
+                  data-active={active}
+                  onClick={() => selectFilter(f)}
+                >
+                  <span>{f}</span>
+                  <span className="ce-filter-n">{countFor(f)}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="ce-nav">
+            <button
+              type="button"
+              className="ce-arrow"
+              onClick={() => scrollByCard(-1)}
+              disabled={!canPrev}
+              aria-label="Scroll certificates left"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="ce-arrow"
+              onClick={() => scrollByCard(1)}
+              disabled={!canNext}
+              aria-label="Scroll certificates right"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Horizontal scrollable track */}
+        <div className="ce-track-shell" data-left={canPrev} data-right={canNext}>
+          <div ref={trackRef} className="ce-track" role="list" aria-label="Certificates">
+            {items.map((cert, i) => (
+              <CertCard key={cert.id} cert={cert} index={i} onOpen={() => setViewer({ index: i, dir: 0 })} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {viewer !== null && items[viewer.index] && (
+        <CertificateModal
+          items={items}
+          index={viewer.index}
+          dir={viewer.dir}
+          onClose={closeViewer}
+          onPrev={() => stepViewer(-1)}
+          onNext={() => stepViewer(1)}
+        />
+      )}
+    </section>
+  );
+}
+
+function CertCard({
+  cert,
+  index,
+  onOpen,
+}: {
+  cert: Certification;
+  index: number;
+  onOpen: () => void;
+}) {
+  return (
+    <div className="ce-slide" role="listitem" style={{ "--s": Math.min(index, 4) } as React.CSSProperties}>
+      <button
+        type="button"
+        className="ce-card"
+        onClick={onOpen}
+        aria-label={`View certificate: ${cert.title}`}
+      >
+        {/* Red ribbon seal centered directly on the top-left corner of the card */}
+        <span className="ce-seal-pin" aria-hidden="true">
+          <RedCertSeal id={cert.id} />
+        </span>
+
+        <div className="ce-frame">
+          <div className="ce-top">
+            <div className="ce-issuer-wrap">
+              <p className="ce-issuer">{cert.issuer}</p>
+              <p className="ce-date">{cert.issued}</p>
+            </div>
+
+            {cert.badge ? (
+              <span className="ce-badge">
+                <Image src={cert.badge} alt="" width={40} height={40} unoptimized />
+              </span>
+            ) : (
+              <span className="ce-kind">{cert.kind}</span>
+            )}
+          </div>
+
+          <h3 className="ce-title">{cert.title}</h3>
+          <p className="ce-desc">{cert.description}</p>
+
+          <ul className="ce-topics" aria-label="Topics covered">
+            {cert.topics.map((topic) => (
+              <li key={topic} className="ce-topic">
+                {topic}
+              </li>
+            ))}
+          </ul>
+
+          <div className="ce-foot">
+            <span className="ce-view-cue" aria-hidden="true">
+              View certificate
+              <svg viewBox="0 0 16 16">
+                <path d="M5 11 11 5M6 5h5v5" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Full-screen view-only certificate modal.
+ * - Preloads adjacent certificates so Previous / Next transitions are instant & smooth.
+ * - No download / open-file controls; disables right-click and image drag.
+ */
+function CertificateModal({
+  items,
+  index,
+  dir,
+  onClose,
+  onPrev,
+  onNext,
+}: {
+  items: Certification[];
+  index: number;
+  dir: -1 | 0 | 1;
+  onClose: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const cert = items[index];
+  const total = items.length;
+
+  // Preload neighbouring certificates for instant, flicker-free switching
+  useEffect(() => {
+    if (total <= 1) return;
+    const prev = items[(index - 1 + total) % total];
+    const next = items[(index + 1) % total];
+    for (const c of [prev, next]) {
+      const preload = new window.Image();
+      preload.src = c.image;
+    }
+  }, [index, items, total]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight" && total > 1) onNext();
+      else if (e.key === "ArrowLeft" && total > 1) onPrev();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      opener?.focus();
+    };
+  }, [onClose, onNext, onPrev, total]);
+
+  const blockContext = (e: React.MouseEvent) => e.preventDefault();
+
+  return (
+    <div
+      className="ce-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Certificate: ${cert.title}`}
+      onClick={onClose}
+      onContextMenu={blockContext}
+    >
+      <div className="ce-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="ce-modal-head">
+          <div key={cert.id} className="ce-modal-title-wrap">
+            <h3 className="ce-modal-title">{cert.title}</h3>
+            <p className="ce-modal-sub">
+              {cert.issuer} · {cert.issued}
+            </p>
+          </div>
+
+          <button
+            ref={closeRef}
+            type="button"
+            className="ce-modal-close"
+            onClick={onClose}
+            aria-label="Close certificate viewer"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="m4 4 8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="ce-modal-body" onContextMenu={blockContext}>
+          <div key={cert.id} className="ce-modal-stage" data-dir={dir}>
+            <Image
+              src={cert.image}
+              alt={`${cert.title} certificate`}
+              fill
+              sizes="(max-width: 1080px) 94vw, 980px"
+              priority
+              unoptimized
+              draggable={false}
+              className="ce-modal-img"
+            />
+            <span className="ce-modal-shield" aria-hidden="true" />
+          </div>
+        </div>
+
+        {total > 1 && (
+          <div className="ce-modal-foot">
+            <button type="button" className="ce-modal-step" onClick={onPrev} aria-label="Previous certificate">
+              ← Previous
+            </button>
+            <span className="ce-modal-count">
+              {index + 1} / {total}
+            </span>
+            <button type="button" className="ce-modal-step" onClick={onNext} aria-label="Next certificate">
+              Next →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Classic crimson certificate rosette seal with twin notched ribbon tails.
+ * Centered at (28, 28) so translate(-50%, -50%) places the circle's center
+ * directly on the card's top-left corner.
+ */
+function RedCertSeal({ id }: { id: string }) {
+  const gradId = `ce-seal-g-${id}`;
+  const ribId = `ce-rib-g-${id}`;
+
+  return (
+    <svg className="ce-seal-svg" viewBox="0 0 56 76" width="52" height="70">
+      <defs>
+        <radialGradient id={gradId} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#ff5b5b" />
+          <stop offset="55%" stopColor="#dc2626" />
+          <stop offset="100%" stopColor="#991b1b" />
+        </radialGradient>
+        <linearGradient id={ribId} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#b91c1c" />
+          <stop offset="100%" stopColor="#7f1d1d" />
+        </linearGradient>
+      </defs>
+
+      {/* Twin hanging ribbon tails */}
+      <path d="M19 42 L13 71 L21 65.5 L26 72 L27 45 Z" fill={`url(#${ribId})`} stroke="#fca5a5" strokeOpacity="0.3" strokeWidth="0.8" />
+      <path d="M37 42 L43 71 L35 65.5 L30 72 L29 45 Z" fill={`url(#${ribId})`} stroke="#fca5a5" strokeOpacity="0.3" strokeWidth="0.8" />
+
+      {/* Scalloped rosette centered at (28, 28) */}
+      <path
+        d="M28 4 L31.6 7.4 L36.4 6.2 L38.6 10.6 L43.6 11.2 L44.2 16.2 L48.6 18.4 L47.4 23.2 L50.8 26.8 L48.2 31.1 L49.9 35.8 L45.8 38.6 L45.8 43.6 L40.8 44.6 L39.1 49.3 L34.2 48.6 L30.9 52.3 L26.5 49.9 L22 52.3 L18.7 48.6 L13.8 49.3 L12.1 44.6 L7.1 43.6 L7.1 38.6 L3 35.8 L4.7 31.1 L2.1 26.8 L5.5 23.2 L4.3 18.4 L8.7 16.2 L9.3 11.2 L14.3 10.6 L16.5 6.2 L21.3 7.4 Z"
+        fill={`url(#${gradId})`}
+        stroke="#fecaca"
+        strokeOpacity="0.45"
+        strokeWidth="1"
+      />
+
+      <circle cx="28" cy="28" r="16" fill="none" stroke="#fee2e2" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="2 2" />
+      <circle cx="28" cy="28" r="12.5" fill="#991b1b" fillOpacity="0.45" stroke="#fecaca" strokeOpacity="0.55" strokeWidth="1" />
+      <path
+        d="M22.5 28.4 L26.2 32.1 L33.8 24.3"
+        fill="none"
+        stroke="#fff5f5"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

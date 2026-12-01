@@ -1,0 +1,583 @@
+/* =========================================================
+   Certifications: horizontal carousel + corner red seal + viewer modal (prefix: ce-)
+   ========================================================= */
+
+.ce {
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  padding: 72px 32px 80px;
+}
+
+.ce-wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+/* ---------- top bar: filters + horizontal arrows ---------- */
+.ce-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ce-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ce-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.ce-filter:hover {
+  color: var(--fg);
+  border-color: var(--muted);
+}
+
+.ce-filter[data-active="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  color: var(--fg);
+}
+
+.ce-filter-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.ce-filter[data-active="true"] .ce-filter-n {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.ce-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ce-arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s var(--ease),
+    opacity 0.2s ease;
+}
+
+.ce-arrow svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ce-arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.ce-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- horizontal scroll shelf ---------- */
+.ce-track-shell {
+  position: relative;
+}
+
+.ce-track {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 30px;
+  /* top & left padding keep the protruding top-left red seals unclipped */
+  padding: 32px 24px 20px 30px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+.ce-track::-webkit-scrollbar {
+  height: 7px;
+}
+
+.ce-track::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ce-track::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 999px;
+}
+
+.ce-slide {
+  flex: 0 0 380px;
+  scroll-snap-align: start;
+  display: flex;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s var(--ease);
+  transition-delay: calc(var(--s, 0) * 65ms);
+}
+
+.ce-wrap[data-in="true"] .ce-slide {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- clickable framed certificate card ---------- */
+.ce-card {
+  position: relative;
+  display: flex;
+  width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  border: 2px solid var(--line-2);
+  background: linear-gradient(165deg, var(--surface) 0%, var(--bg-2) 100%);
+  box-shadow: 0 22px 52px -34px rgba(0, 0, 0, 0.72);
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+  overflow: visible;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s var(--ease),
+    box-shadow 0.25s ease;
+}
+
+:root[data-theme="light"] .ce-card {
+  box-shadow: 0 16px 38px -26px rgba(17, 20, 27, 0.18);
+}
+
+.ce-card:hover {
+  border-color: color-mix(in srgb, #dc2626 65%, var(--line-2));
+  transform: translateY(-4px);
+}
+
+/* Red rosette seal centered directly on card's top-left corner (0, 0) */
+.ce-seal-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.28s var(--ease);
+}
+
+.ce-card:hover .ce-seal-pin {
+  transform: translate(-50%, -50%) scale(1.06) rotate(-4deg);
+}
+
+.ce-seal-svg {
+  display: block;
+  overflow: visible;
+}
+
+.ce-frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: 20px 20px 18px 26px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--line-2) 80%, transparent);
+  background: color-mix(in srgb, var(--bg) 32%, transparent);
+}
+
+.ce-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ce-issuer-wrap {
+  min-width: 0;
+}
+
+.ce-issuer {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ce-date {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.ce-kind {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--bg-2);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ce-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface);
+}
+
+.ce-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ce-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.ce-desc {
+  margin: 12px 0 16px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--muted);
+}
+
+.ce-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.ce-topic {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface);
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ce-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line-2);
+}
+
+.ce-view-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+:root:not([data-theme="light"]) .ce-view-cue {
+  color: #f87171;
+}
+
+.ce-view-cue svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease);
+}
+
+.ce-card:hover .ce-view-cue svg {
+  transform: translate(2px, -2px);
+}
+
+/* ---------- full-screen certificate viewer modal ---------- */
+.ce-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: ce-fade 0.25s ease both;
+}
+
+@keyframes ce-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ce-modal-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 100%);
+  height: min(86vh, 780px);
+  border-radius: 22px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 32px 90px -28px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  animation: ce-pop 0.32s var(--ease) both;
+}
+
+@keyframes ce-pop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.ce-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1.5px solid var(--line-2);
+  background: var(--surface-2);
+}
+
+.ce-modal-title-wrap {
+  min-width: 0;
+  animation: ce-title-in 0.28s var(--ease) both;
+}
+
+@keyframes ce-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.ce-modal-title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ce-modal-sub {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.ce-modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.ce-modal-close svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.ce-modal-close:hover {
+  border-color: var(--accent);
+}
+
+.ce-modal-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+  background: var(--bg-2);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ce-modal-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: ce-slide-in 0.34s var(--ease) both;
+}
+
+.ce-modal-stage[data-dir="1"] {
+  --from-x: 28px;
+}
+
+.ce-modal-stage[data-dir="-1"] {
+  --from-x: -28px;
+}
+
+.ce-modal-stage[data-dir="0"] {
+  --from-x: 0px;
+}
+
+@keyframes ce-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from-x, 0px)) scale(0.985);
+  }
+}
+
+.ce-modal-img {
+  object-fit: contain;
+  border-radius: 10px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ce-modal-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.ce-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px;
+  border-top: 1.5px solid var(--line-2);
+  background: var(--surface-2);
+}
+
+.ce-modal-step {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-2);
+  background: var(--surface);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.ce-modal-step:hover {
+  border-color: var(--accent);
+}
+
+.ce-modal-count {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 640px) {
+  .ce {
+    padding: 56px 16px 64px;
+  }
+
+  .ce-slide {
+    flex: 0 0 min(86vw, 340px);
+  }
+
+  .ce-track {
+    gap: 22px;
+    padding: 30px 16px 18px 26px;
+  }
+
+  .ce-modal {
+    padding: 12px;
+  }
+
+  .ce-modal-box {
+    height: 88vh;
+  }
+
+  .ce-modal-head {
+    padding: 12px 14px;
+  }
+}
