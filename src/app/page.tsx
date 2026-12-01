@@ -1,4 +1,7 @@
 import IntroOverlay from "@/components/intro/IntroOverlay";
+import BackgroundDots from "@/components/shell/BackgroundDots";
+import MediaGuard from "@/components/shell/MediaGuard";
+import SmoothScroll from "@/components/shell/SmoothScroll";
 import NavBar from "@/components/shell/NavBar";
 import Home from "@/components/sections/home/Home";
 import Education from "@/components/sections/education/Education";
@@ -14,6 +17,9 @@ import ScrollToTop from "@/components/shell/ScrollToTop";
 export default function Page() {
   return (
     <>
+      <SmoothScroll />
+      <MediaGuard />
+      <BackgroundDots />
       <IntroOverlay />
       <NavBar />
       <main>

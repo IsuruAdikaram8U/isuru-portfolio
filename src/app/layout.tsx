@@ -11,7 +11,14 @@ const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["600", "700"], vari
 
 export const metadata: Metadata = {
   title: "Isuru Adikaram · Portfolio",
-  description: "Portfolio of Isuru Adikaram, full-stack and backend developer at the University of Moratuwa.",
+  description:
+    "Portfolio of Isuru Adikaram — Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa.",
+  openGraph: {
+    title: "Isuru Adikaram · Portfolio",
+    description:
+      "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa. Projects, achievements, and certifications.",
+    type: "website",
+  },
 };
 
 /**
