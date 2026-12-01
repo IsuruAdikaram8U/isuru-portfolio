@@ -88,15 +88,14 @@ export type Photo = { src: string; alt: string };
 
 export type Competition = {
   id: string;
-  result: "Champion" | "Finalist" | "Semi-Finalist" | "Top 20" | "Top 30";
+  result: "Champion" | "Finalist" | "Semi-Finalist" | "Top 20" | "Top 30" | "Participant";
   teamLead: boolean;
   event: string;
   organiser: string;
   category: string;
   year: number;
   project?: string;       // id of a project in `projects` that was built for this event
-  /** event photos: /images/competitions/<id>-1.webp, -2.webp … The first one is shown on the card;
-   *  clicking it opens all of them. Empty = the card shows a "photo coming soon" slot. */
+  /** event photos or participation certificates: clicking opens them in Lightbox. */
   photos: Photo[];
 };
 
@@ -150,7 +149,7 @@ export type Stat = { value: number; decimals?: number; suffix?: string; label: s
 export const stats: Stat[] = [
   { value: 3.77, decimals: 2, label: "CGPA", note: "out of 4.00" },
   { value: 2, suffix: "×", label: "Dean's List", note: "semesters 3 and 4" },
-  { value: 7, label: "Competitions", note: "1 championship, 2 finals" },
+  { value: 9, label: "Competitions", note: "1 championship, 2 finals" },
   { value: 4, label: "Projects", note: "web, real-time and hardware" },
 ];
 
@@ -447,6 +446,26 @@ export const competitions: Competition[] = [
   { id: "devthon", result: "Semi-Finalist", teamLead: false, event: "Devthon 3.0", organiser: "University of Moratuwa", category: "Web Development Competition", year: 2026, project: "agrosense", photos: [] },
   { id: "coderush", result: "Top 20", teamLead: false, event: "CodeRush", organiser: "INTECS, University of Moratuwa", category: "Hackathon & Coding Competition", year: 2024, photos: [] },
   { id: "genzipher", result: "Top 30", teamLead: false, event: "GenZipher 1.0", organiser: "University of Colombo School of Computing (UCSC)", category: "CTF & Development Hackathon", year: 2026, photos: [] },
+  {
+    id: "moraxtreme",
+    result: "Participant",
+    teamLead: false,
+    event: "MoraXtreme 10.0",
+    organiser: "IEEE Student Branch & IEEE Computer Society SBC, University of Moratuwa",
+    category: "Algorithmic Coding Competition · Team Hack3IKaRa",
+    year: 2025,
+    photos: [{ src: "/images/competitions/moraxtreme-10.png", alt: "MoraXtreme 10.0 Certificate of Participation (Team Hack3IKaRa)" }],
+  },
+  {
+    id: "spiritx",
+    result: "Participant",
+    teamLead: false,
+    event: "SpiritX 2025",
+    organiser: "MoraSpirit 360, University of Moratuwa",
+    category: "Inter-University Development Competition · Team Byte Knights",
+    year: 2025,
+    photos: [{ src: "/images/competitions/spiritx-2025.png", alt: "SpiritX 2025 Certificate of Participation (Team Byte Knights)" }],
+  },
 ];
 // Real certificates from /public/certificates/ (newest first, all rendered as images)
 export const certifications: Certification[] = [

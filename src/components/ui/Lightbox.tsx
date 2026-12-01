@@ -40,10 +40,17 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
   if (!photo) return null;
 
   return (
-    <div className="lb" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+    <div
+      className="lb"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      onClick={onClose}
+      onContextMenu={(e) => e.preventDefault()}
+    >
       <figure className="lb-figure" onClick={(e) => e.stopPropagation()}>
         <div className="lb-frame">
-          <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" />
+          <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" unoptimized draggable={false} />
         </div>
         <figcaption className="lb-caption">
           <span>{photo.alt}</span>

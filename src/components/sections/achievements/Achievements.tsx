@@ -19,12 +19,14 @@ const TIER: Record<Competition["result"], Tier> = {
   "Semi-Finalist": "bronze",
   "Top 20": "steel",
   "Top 30": "steel",
+  Participant: "steel",
 };
 
 const champions = competitions.filter((c) => TIER[c.result] === "gold");
 const finals = competitions.filter((c) => TIER[c.result] === "silver");
 const semis = competitions.filter((c) => TIER[c.result] === "bronze");
-const ranked = competitions.filter((c) => TIER[c.result] === "steel");
+const ranked = competitions.filter((c) => c.result === "Top 20" || c.result === "Top 30");
+const participated = competitions.filter((c) => c.result === "Participant");
 const leads = competitions.filter((c) => c.teamLead).length;
 
 const projectName = new Map(projects.map((p) => [p.id, p.name]));
@@ -73,6 +75,17 @@ export default function Achievements() {
             <RankCard key={c.id} c={c} step={6 + i * 0.5} onOpen={setViewing} />
           ))}
         </div>
+
+        {participated.length > 0 && (
+          <>
+            <TierLabel text="participation" step={7} />
+            <div className="aw-row aw-row-small" data-tier="steel" data-count={participated.length}>
+              {participated.map((c, i) => (
+                <RankCard key={c.id} c={c} step={8 + i * 0.5} onOpen={setViewing} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       {viewing && <Lightbox photos={viewing.photos} label={`Photos from ${viewing.event}`} onClose={close} />}
@@ -205,7 +218,14 @@ function RankCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen
   return (
     <article className="aw-rank aw-up" style={step(n)}>
       <span className="aw-rank-n" aria-hidden="true">
-        #{rank}
+        {rank ? (
+          `#${rank}`
+        ) : (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="9" r="5" />
+            <path d="M9 13.5 7.5 21l4.5-2.2L16.5 21 15 13.5" />
+          </svg>
+        )}
       </span>
       <div className="aw-rank-text">
         <h3 className="aw-rank-event">
@@ -215,9 +235,9 @@ function RankCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen
           {c.result} · {c.organiser}
         </p>
       </div>
-      {/* small cards have no room for a photo: a camera button opens them instead */}
+      {/* small cards have no room for a photo: a view button opens the photo/certificate instead */}
       {c.photos.length > 0 && (
-        <button type="button" className="aw-rank-cam" onClick={() => onOpen(c)} aria-label={`View photos from ${c.event}`}>
+        <button type="button" className="aw-rank-cam" onClick={() => onOpen(c)} aria-label={`View certificate from ${c.event}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" />
             <circle cx="12" cy="13" r="3.4" />
