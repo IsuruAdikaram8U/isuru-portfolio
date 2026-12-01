@@ -40,6 +40,18 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local planning files (not on GitHub)
+# local planning & AI tooling files (not on GitHub)
 CLAUDE.md
+AGENTS.md
 docs/
+.claude/
+.gemini/
+.cursor/
+.agent/
+
+# editor & OS files
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.log
