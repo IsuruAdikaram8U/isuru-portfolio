@@ -4,7 +4,7 @@
 
 .ce {
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
-  padding: 72px 32px 80px;
+  padding: 48px 32px 52px;
 }
 
 .ce-wrap {
@@ -123,13 +123,18 @@
 }
 
 .ce-track {
+  --bleed: 28px;
+  --gap: 24px;
   display: flex;
-  gap: 28px;
+  gap: var(--gap);
+  /* Bleed outward by --bleed so card #1 & card #3 align flush with the filter bar & arrows while keeping the top-left seals unclipped */
+  margin: 0 calc(var(--bleed) * -1);
+  padding: 32px var(--bleed) 20px var(--bleed);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
   scroll-snap-type: x mandatory;
-  scroll-padding-left: 30px;
-  /* top & left padding keep the protruding top-left red seals unclipped */
-  padding: 32px 24px 20px 30px;
+  scroll-padding-left: var(--bleed);
   scrollbar-width: thin;
   scrollbar-color: var(--line-2) transparent;
 }
@@ -148,7 +153,9 @@
 }
 
 .ce-slide {
-  flex: 0 0 380px;
+  /* Exactly 3 full cards across on desktop, aligned flush edge-to-edge with no clipping */
+  flex: 0 0 calc((100% - (var(--gap) * 2)) / 3);
+  min-width: 0;
   scroll-snap-align: start;
   display: flex;
   opacity: 0;
@@ -171,8 +178,8 @@
   width: 100%;
   padding: 10px;
   border-radius: 20px;
-  border: 2px solid var(--line-2);
-  background: linear-gradient(165deg, var(--surface) 0%, var(--bg-2) 100%);
+  border: 3px solid var(--line-2);
+  background: var(--surface);
   box-shadow: 0 22px 52px -34px rgba(0, 0, 0, 0.72);
   text-align: left;
   color: var(--fg);
@@ -185,11 +192,11 @@
 }
 
 :root[data-theme="light"] .ce-card {
-  box-shadow: 0 16px 38px -26px rgba(17, 20, 27, 0.18);
+  box-shadow: 0 16px 38px -26px rgba(15, 23, 42, 0.14);
 }
 
 .ce-card:hover {
-  border-color: color-mix(in srgb, #dc2626 65%, var(--line-2));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
   transform: translateY(-4px);
 }
 
@@ -223,7 +230,7 @@
   min-width: 0;
   padding: 20px 20px 18px 26px;
   border-radius: 12px;
-  border: 1.5px solid color-mix(in srgb, var(--line-2) 80%, transparent);
+  border: 2px solid color-mix(in srgb, var(--line-2) 85%, transparent);
   background: color-mix(in srgb, var(--bg) 32%, transparent);
 }
 
@@ -258,7 +265,7 @@
   flex: none;
   padding: 4px 9px;
   border-radius: 999px;
-  border: 1.5px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--bg-2);
   font-family: var(--f-mono);
   font-size: 10px;
@@ -276,7 +283,7 @@
   height: 40px;
   border-radius: 10px;
   overflow: hidden;
-  border: 1.5px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
 }
 
@@ -316,7 +323,7 @@
 .ce-topic {
   padding: 4px 10px;
   border-radius: 8px;
-  border: 1.5px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
   font-family: var(--f-mono);
   font-size: 10.5px;
@@ -330,7 +337,7 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1.5px solid var(--line-2);
+  border-top: 2px solid var(--line-2);
 }
 
 .ce-view-cue {
@@ -340,11 +347,7 @@
   font-family: var(--f-mono);
   font-size: 11.5px;
   font-weight: 600;
-  color: #dc2626;
-}
-
-:root:not([data-theme="light"]) .ce-view-cue {
-  color: #f87171;
+  color: var(--accent);
 }
 
 .ce-view-cue svg {
@@ -362,15 +365,16 @@
   transform: translate(2px, -2px);
 }
 
-/* ---------- full-screen certificate viewer modal ---------- */
+/* ---------- full-screen certificate viewer modal (portaled to body above navbar) ---------- */
 .ce-modal {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 120;
   display: grid;
   place-items: center;
+  height: 100dvh;
   padding: 28px;
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   animation: ce-fade 0.25s ease both;
@@ -388,7 +392,7 @@
   width: min(1040px, 100%);
   height: min(86vh, 780px);
   border-radius: 22px;
-  border: 2px solid var(--line-2);
+  border: 3px solid var(--line-2);
   background: var(--surface);
   box-shadow: 0 32px 90px -28px rgba(0, 0, 0, 0.72);
   overflow: hidden;
@@ -408,7 +412,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 22px;
-  border-bottom: 1.5px solid var(--line-2);
+  border-bottom: 2px solid var(--line-2);
   background: var(--surface-2);
 }
 
@@ -449,7 +453,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1.5px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
@@ -525,7 +529,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 22px;
-  border-top: 1.5px solid var(--line-2);
+  border-top: 2px solid var(--line-2);
   background: var(--surface-2);
 }
 
@@ -533,7 +537,7 @@
   height: 34px;
   padding: 0 14px;
   border-radius: 10px;
-  border: 1.5px solid var(--line-2);
+  border: 2px solid var(--line-2);
   background: var(--surface);
   font-family: var(--f-mono);
   font-size: 11.5px;
@@ -555,26 +559,56 @@
 }
 
 /* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .ce-slide {
+    flex: 0 0 calc((100% - var(--gap)) / 2);
+  }
+}
+
 @media (max-width: 640px) {
   .ce {
-    padding: 56px 16px 64px;
+    padding: 40px 20px 44px;
   }
 
-  .ce-slide {
-    flex: 0 0 min(86vw, 340px);
+  .ce-bar {
+    gap: 12px;
+  }
+
+  .ce-nav {
+    margin-left: auto;
   }
 
   .ce-track {
-    gap: 22px;
-    padding: 30px 16px 18px 26px;
+    /* Larger gap keeps the next card's protruding top-left seal completely outside the viewport edge */
+    --bleed: 20px;
+    --gap: 36px;
+    padding: 28px var(--bleed) 18px var(--bleed);
+  }
+
+  .ce-slide {
+    flex: 0 0 100%;
+  }
+
+  .ce-seal-pin {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ce-seal-svg {
+    width: 42px;
+    height: 58px;
+  }
+
+  .ce-frame {
+    padding: 18px 16px 16px 20px;
   }
 
   .ce-modal {
-    padding: 12px;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
   }
 
   .ce-modal-box {
-    height: 88vh;
+    height: min(88dvh, 100%);
   }
 
   .ce-modal-head {

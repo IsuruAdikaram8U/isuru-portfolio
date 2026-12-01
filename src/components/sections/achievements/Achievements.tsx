@@ -31,6 +31,11 @@ const leads = competitions.filter((c) => c.teamLead).length;
 
 const projectName = new Map(projects.map((p) => [p.id, p.name]));
 
+function openProject(id: string) {
+  window.dispatchEvent(new CustomEvent("portfolio:select-project", { detail: id }));
+  scrollToSection("projects");
+}
+
 /**
  * Achievements as podium tiers: the championship on top in gold, then finals (silver),
  * semi-finals (bronze) and the other top placings. The rows get wider as they go down,
@@ -47,7 +52,7 @@ export default function Achievements() {
       <SectionHeader
         id="achievements"
         title="Competitions & wins"
-        sub={`${competitions.length} competitions so far: ${champions.length} championship, ${finals.length} finals, and team lead in ${leads}.`}
+        sub={`${competitions.length} competitions so far: ${champions.length} championship, ${finals.length} finals, ${semis.length} semi-finals, and team lead in ${leads}.`}
       />
 
       <div className="aw-podium" ref={ref} data-in={inView}>
@@ -114,7 +119,7 @@ function PhotoSlot({ c, onOpen, sizes }: { c: Competition; onOpen: Open; sizes: 
 
   return (
     <button type="button" className="aw-photo" onClick={() => onOpen(c)} aria-label={`View photos from ${c.event}`}>
-      <Image src={first.src} alt={first.alt} fill sizes={sizes} />
+      <Image src={first.src} alt={first.alt} fill sizes={sizes} unoptimized draggable={false} />
       <span className="aw-photo-zoom" aria-hidden="true">
         <svg viewBox="0 0 16 16">
           <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
@@ -169,6 +174,18 @@ function ChampionCard({ c, onOpen }: { c: Competition; onOpen: Open }) {
         <p className="aw-foot">
           {c.category} · {c.year}
         </p>
+        {c.project && (
+          <a
+            className="aw-project"
+            href="#projects"
+            onClick={(e) => {
+              e.preventDefault();
+              openProject(c.project!);
+            }}
+          >
+            Built {projectName.get(c.project) ?? c.project} →
+          </a>
+        )}
       </div>
       <div className="aw-champ-photo">
         <PhotoSlot c={c} onOpen={onOpen} sizes="(max-width: 760px) 90vw, 340px" />
@@ -203,7 +220,7 @@ function AwardCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpe
           href="#projects"
           onClick={(e) => {
             e.preventDefault();
-            scrollToSection("projects");
+            openProject(c.project!);
           }}
         >
           Built {projectName.get(c.project) ?? c.project} →
@@ -234,6 +251,7 @@ function RankCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen
         <p className="aw-rank-meta">
           {c.result} · {c.organiser}
         </p>
+        <p className="aw-rank-cat">{c.category}</p>
       </div>
       {/* small cards have no room for a photo: a view button opens the photo/certificate instead */}
       {c.photos.length > 0 && (

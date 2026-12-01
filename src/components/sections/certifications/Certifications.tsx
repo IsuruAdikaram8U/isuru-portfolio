@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { certifications, type Certification, type CertificationCategory } from "@/data/profile";
 import { useInView } from "@/hooks/useInView";
+import { useModalBack } from "@/hooks/useModalBack";
+import { lockScroll } from "@/lib/scrollLock";
 import SectionHeader from "@/components/ui/SectionHeader";
 import "./certifications.css";
 
@@ -61,8 +64,9 @@ export default function Certifications() {
   const scrollByCard = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>(".ce-card");
-    const step = card ? card.offsetWidth + 28 : el.clientWidth * 0.8;
+    const slide = el.querySelector<HTMLElement>(".ce-slide");
+    const gap = parseFloat(getComputedStyle(el).columnGap || "24");
+    const step = slide ? slide.offsetWidth + gap : el.clientWidth * 0.8;
     el.scrollBy({ left: dir * step, behavior: "smooth" });
   };
 
@@ -244,6 +248,8 @@ function CertificateModal({
   const cert = items[index];
   const total = items.length;
 
+  useModalBack(onClose);
+
   // Preload neighbouring certificates for instant, flicker-free switching
   useEffect(() => {
     if (total <= 1) return;
@@ -256,11 +262,9 @@ function CertificateModal({
   }, [index, items, total]);
 
   useEffect(() => {
-    const html = document.documentElement;
-    const prevOverflow = html.style.overflow;
-    html.style.overflow = "hidden";
+    const unlock = lockScroll();
     const opener = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -269,15 +273,17 @@ function CertificateModal({
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      html.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener("keydown", onKey);
-      opener?.focus();
+      opener?.focus({ preventScroll: true });
     };
   }, [onClose, onNext, onPrev, total]);
 
   const blockContext = (e: React.MouseEvent) => e.preventDefault();
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       className="ce-modal"
       role="dialog"
@@ -338,12 +344,13 @@ function CertificateModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
 /**
- * Classic crimson certificate rosette seal with twin notched ribbon tails.
+ * Classic royal blue ribbon certificate rosette seal with twin notched tails.
  * Centered at (28, 28) so translate(-50%, -50%) places the circle's center
  * directly on the card's top-left corner.
  */
@@ -355,35 +362,35 @@ function RedCertSeal({ id }: { id: string }) {
     <svg className="ce-seal-svg" viewBox="0 0 56 76" width="52" height="70">
       <defs>
         <radialGradient id={gradId} cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#ff5b5b" />
-          <stop offset="55%" stopColor="#dc2626" />
-          <stop offset="100%" stopColor="#991b1b" />
+          <stop offset="0%" stopColor="#60a5fa" />
+          <stop offset="55%" stopColor="#2563eb" />
+          <stop offset="100%" stopColor="#1e40af" />
         </radialGradient>
         <linearGradient id={ribId} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#b91c1c" />
-          <stop offset="100%" stopColor="#7f1d1d" />
+          <stop offset="0%" stopColor="#1d4ed8" />
+          <stop offset="100%" stopColor="#1e3a8a" />
         </linearGradient>
       </defs>
 
       {/* Twin hanging ribbon tails */}
-      <path d="M19 42 L13 71 L21 65.5 L26 72 L27 45 Z" fill={`url(#${ribId})`} stroke="#fca5a5" strokeOpacity="0.3" strokeWidth="0.8" />
-      <path d="M37 42 L43 71 L35 65.5 L30 72 L29 45 Z" fill={`url(#${ribId})`} stroke="#fca5a5" strokeOpacity="0.3" strokeWidth="0.8" />
+      <path d="M19 42 L13 71 L21 65.5 L26 72 L27 45 Z" fill={`url(#${ribId})`} stroke="#93c5fd" strokeOpacity="0.35" strokeWidth="0.8" />
+      <path d="M37 42 L43 71 L35 65.5 L30 72 L29 45 Z" fill={`url(#${ribId})`} stroke="#93c5fd" strokeOpacity="0.35" strokeWidth="0.8" />
 
       {/* Scalloped rosette centered at (28, 28) */}
       <path
         d="M28 4 L31.6 7.4 L36.4 6.2 L38.6 10.6 L43.6 11.2 L44.2 16.2 L48.6 18.4 L47.4 23.2 L50.8 26.8 L48.2 31.1 L49.9 35.8 L45.8 38.6 L45.8 43.6 L40.8 44.6 L39.1 49.3 L34.2 48.6 L30.9 52.3 L26.5 49.9 L22 52.3 L18.7 48.6 L13.8 49.3 L12.1 44.6 L7.1 43.6 L7.1 38.6 L3 35.8 L4.7 31.1 L2.1 26.8 L5.5 23.2 L4.3 18.4 L8.7 16.2 L9.3 11.2 L14.3 10.6 L16.5 6.2 L21.3 7.4 Z"
         fill={`url(#${gradId})`}
-        stroke="#fecaca"
+        stroke="#bfdbfe"
         strokeOpacity="0.45"
         strokeWidth="1"
       />
 
-      <circle cx="28" cy="28" r="16" fill="none" stroke="#fee2e2" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="2 2" />
-      <circle cx="28" cy="28" r="12.5" fill="#991b1b" fillOpacity="0.45" stroke="#fecaca" strokeOpacity="0.55" strokeWidth="1" />
+      <circle cx="28" cy="28" r="16" fill="none" stroke="#dbeafe" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="2 2" />
+      <circle cx="28" cy="28" r="12.5" fill="#1e3a8a" fillOpacity="0.45" stroke="#bfdbfe" strokeOpacity="0.55" strokeWidth="1" />
       <path
         d="M22.5 28.4 L26.2 32.1 L33.8 24.3"
         fill="none"
-        stroke="#fff5f5"
+        stroke="#eff6ff"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
