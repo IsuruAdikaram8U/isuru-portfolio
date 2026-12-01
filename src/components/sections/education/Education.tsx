@@ -153,9 +153,6 @@ function GpaPath({ path, show }: { path: NonNullable<EducationStop["gpaPath"]>; 
     <div className="ed-gpa" data-show={show}>
       <p className="ed-gpa-title">
         <span>Semester GPA</span>
-        <span className="ed-gpa-key">
-          <i aria-hidden="true" /> Dean&apos;s List
-        </span>
       </p>
 
       <div className="ed-gpa-road">

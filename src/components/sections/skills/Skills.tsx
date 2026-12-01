@@ -122,7 +122,28 @@ function SkillCard({ group, cos, sin, index }: { group: SkillGroup; cos: number;
           <li key={it.name} className="sk-item">
             <span className="sk-logo">
               {it.icon ? (
-                <Image src={`/tech/${it.icon}.svg`} alt="" width={36} height={36} data-light={it.light} unoptimized />
+                it.lightIcon ? (
+                  <>
+                    <Image
+                      src={`/tech/${it.icon}.svg`}
+                      alt=""
+                      width={36}
+                      height={36}
+                      className="sk-img-dark"
+                      unoptimized
+                    />
+                    <Image
+                      src={`/tech/${it.lightIcon}.svg`}
+                      alt=""
+                      width={36}
+                      height={36}
+                      className="sk-img-light"
+                      unoptimized
+                    />
+                  </>
+                ) : (
+                  <Image src={`/tech/${it.icon}.svg`} alt="" width={36} height={36} data-light={it.light} unoptimized />
+                )
               ) : (
                 <span className="sk-glyph" aria-hidden="true">
                   {it.glyph}

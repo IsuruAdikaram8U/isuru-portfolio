@@ -6,7 +6,7 @@
 
 .sk {
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
-  padding: 72px 32px 80px;
+  padding: 48px 32px 52px;
 }
 
 .sk-map {
@@ -137,7 +137,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line-2));
   animation: sk-ring 3.2s ease-out infinite;
 }
 
@@ -165,7 +165,7 @@
   width: 11.94cqw;
   height: 11.94cqw;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  border: 3px solid color-mix(in srgb, var(--accent) 60%, var(--line-2));
   background:
     radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 22%, var(--surface)), var(--bg) 75%);
   box-shadow:
@@ -179,7 +179,7 @@
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
-  background: linear-gradient(90deg, var(--accent), var(--violet));
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -205,32 +205,30 @@
   width: clamp(236px, 22.5cqw, 282px);
   padding: 18px 18px 16px;
   border-radius: 22px;
-  border: 1px solid var(--line);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--surface) 96%, var(--bg)),
-    color-mix(in srgb, var(--surface) 70%, var(--bg))
-  );
-  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.75);
+  border: 3px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 24px 50px -28px rgba(0, 0, 0, 0.72);
   /* start squeezed into the hub, then burst out to the spot */
   opacity: 0;
   transform: translate(calc(-50% - var(--cos) * var(--rx)), calc(-50% - var(--sin) * var(--ry))) scale(0.3);
   transition:
     transform 1s var(--ease),
-    opacity 0.6s ease;
+    opacity 0.6s ease,
+    border-color 0.3s ease;
   transition-delay: calc(var(--i) * 90ms + 250ms);
+}
+
+:root[data-theme="light"] .sk-card {
+  box-shadow: 0 16px 36px -24px rgba(15, 23, 42, 0.14);
+}
+
+.sk-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line-2));
 }
 
 .sk-map[data-in="true"] .sk-card {
   opacity: 1;
   transform: translate(-50%, -50%);
-}
-
-.sk-card[data-id="backend"] {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  box-shadow:
-    0 24px 50px -28px rgba(0, 0, 0, 0.75),
-    0 0 50px -20px var(--glow-a);
 }
 
 .sk-head {
@@ -252,7 +250,7 @@
 .sk-tag {
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line-2));
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   font-family: var(--f-mono);
   font-size: 9.5px;
@@ -285,7 +283,7 @@
   height: 44px;
   border-radius: 13px;
   background: color-mix(in srgb, var(--surface-2) 70%, transparent);
-  border: 1px solid var(--line);
+  border: 2px solid var(--line-2);
 }
 
 .sk-logo img {
@@ -301,6 +299,18 @@
 
 :root:not([data-theme="light"]) .sk-logo img[data-light="invert"] {
   filter: invert(0.92); /* swap dark and light parts (Next.js) */
+}
+
+.sk-logo .sk-img-light {
+  display: none;
+}
+
+:root[data-theme="light"] .sk-logo .sk-img-dark {
+  display: none;
+}
+
+:root[data-theme="light"] .sk-logo .sk-img-light {
+  display: block;
 }
 
 .sk-glyph {
@@ -380,7 +390,7 @@
 
 @media (max-width: 640px) {
   .sk {
-    padding: 96px 20px 110px;
+    padding: 40px 20px 44px;
   }
 
   .sk-map {

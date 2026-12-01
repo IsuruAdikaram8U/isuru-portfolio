@@ -44,6 +44,12 @@ export default function Hero() {
             <span className="hm-grad">{hero.focus}</span> {profile.title}
           </p>
 
+          {hero.specialty && (
+            <p className="hm-specialty hm-up" style={d(2.4)}>
+              {hero.specialty}
+            </p>
+          )}
+
           <p className="hm-lead hm-up" style={d(3)}>
             {hero.lead}
           </p>
@@ -69,14 +75,6 @@ export default function Hero() {
               <LinkedinIcon />
             </a>
           </div>
-
-          <p className="hm-building hm-up" style={d(5)}>
-            <span className="hm-building-tag">▸ currently building</span>
-            <a href={hero.building.url} target="_blank" rel="noopener">
-              {hero.building.name}
-            </a>
-            <span className="hm-building-text">· {hero.building.text}</span>
-          </p>
         </div>
 
         <div className="hm-visual">
@@ -89,15 +87,9 @@ export default function Hero() {
             width={hero.photo.width}
             height={hero.photo.height}
             sizes="(max-width: 900px) 72vw, 540px"
+            draggable={false}
             preload
           />
-          <p className="hm-loc">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8Z" />
-              <circle cx="8" cy="6.5" r="1.6" />
-            </svg>
-            {profile.location}
-          </p>
         </div>
       </div>
 

@@ -6,14 +6,14 @@
   --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
   max-width: 1320px;
   margin: 0 auto;
-  padding: 20px 32px 64px;
+  padding: 8px 32px 44px;
 }
 
 .st-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin: 0;
-  border: 1px solid var(--line);
+  border: 3px solid var(--line-2);
   border-radius: 28px;
   background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
   overflow: hidden;
@@ -23,7 +23,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 34px 30px 30px;
+  padding: 28px 20px 24px;
   /* fade up, one after another, when scrolled into view */
   opacity: 0;
   transform: translateY(22px);
@@ -39,7 +39,7 @@
 }
 
 .st-item + .st-item {
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--line-2);
 }
 
 /* a soft light along the top of the card you hover */
@@ -63,7 +63,7 @@
   order: -1;
   margin: 0;
   font-family: var(--f-display);
-  font-size: clamp(44px, 4.6vw, 66px);
+  font-size: clamp(38px, 3.9vw, 58px);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -88,30 +88,51 @@
 
 .st-note {
   margin: 4px 0 0;
-  font-size: 13.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .st {
-    padding: 16px 20px 96px;
+    padding: 8px 20px 44px;
   }
 
   .st-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .st-item:nth-child(3) {
+  .st-item {
+    align-items: center;
+    text-align: center;
+  }
+
+  .st-item:nth-child(odd) {
     border-left: none;
   }
 
   .st-item:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
+    border-top: 2px solid var(--line-2);
+  }
+
+  .st-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .st-item {
-    padding: 26px 20px 22px;
+    padding: 22px 16px 20px;
+  }
+
+  .st-value {
+    font-size: 38px;
+  }
+
+  .st-label {
+    font-size: 14.5px;
+  }
+
+  .st-note {
+    font-size: 11.5px;
   }
 }
