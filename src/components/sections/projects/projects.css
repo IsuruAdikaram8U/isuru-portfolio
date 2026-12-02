@@ -334,17 +334,18 @@
 
 .pj-view {
   position: relative;
-  aspect-ratio: 16 / 10;
+  width: 100%;
+  aspect-ratio: 195 / 100;
 }
 
 .pj-view img {
   object-fit: cover;
+  object-position: top center;
 }
 
 .pj-view-shot {
   display: block;
   width: 100%;
-  aspect-ratio: auto;
   padding: 0;
   border: 0;
   background: var(--bg);
@@ -354,8 +355,6 @@
 
 .pj-view-shot img {
   display: block;
-  width: 100%;
-  height: auto;
   transition: transform 0.45s var(--ease);
 }
 

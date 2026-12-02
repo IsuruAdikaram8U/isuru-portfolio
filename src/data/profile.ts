@@ -63,7 +63,15 @@ export type Project = {
   tech: TechChip[];
   links: { github?: string; githubFrontend?: string; githubBackend?: string; live?: string };
   /** screenshot: /images/projects/<id>.webp. Until it exists, the card shows a placeholder. */
-  image?: { src: string; alt: string; width: number; height: number };
+  image?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    fit?: "cover" | "contain";
+    bg?: string;
+    position?: string;
+  };
 };
 
 export type SkillItem = {
@@ -650,6 +658,9 @@ export const projects: Project[] = [
       alt: "SwiftDrop enterprise parcel delivery and real-time tracking portal",
       width: 1752,
       height: 812,
+      fit: "contain",
+      bg: "#f9fbfc",
+      position: "top center",
     },
   },
   {
@@ -712,6 +723,9 @@ export const projects: Project[] = [
       alt: "ChessWiz interactive chess board synchronized with ESP32 hardware and Stockfish AI",
       width: 1271,
       height: 724,
+      fit: "contain",
+      bg: "linear-gradient(90deg, #161a2c 0%, #1d2d4a 50%, #274166 100%)",
+      position: "center",
     },
   },
   {

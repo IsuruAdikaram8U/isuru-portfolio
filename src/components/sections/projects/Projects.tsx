@@ -242,15 +242,19 @@ function ProjectCard({
             <button
               type="button"
               className="pj-view pj-view-shot"
-              style={{ aspectRatio: `${p.image.width} / ${p.image.height}` }}
+              style={p.image.bg ? { background: p.image.bg } : undefined}
               onClick={() => onPreview(p.image!)}
               aria-label={`Inspect ${p.name} UI screenshot`}
             >
               <Image
                 src={p.image.src}
                 alt={p.image.alt}
-                width={p.image.width}
-                height={p.image.height}
+                fill
+                sizes="(max-width: 900px) 92vw, 480px"
+                style={{
+                  objectFit: p.image.fit ?? "cover",
+                  objectPosition: p.image.position ?? "top center",
+                }}
                 decoding="async"
                 unoptimized
                 draggable={false}
