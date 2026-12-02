@@ -186,8 +186,28 @@
 }
 
 .ct-field textarea {
-  resize: vertical;
-  min-height: 88px;
+  resize: none;
+  min-height: 112px;
+  max-height: 260px;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--faint) 45%, transparent) transparent;
+}
+
+.ct-field textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ct-field textarea::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.ct-field textarea::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--faint) 45%, transparent);
 }
 
 .ct-field input::placeholder,

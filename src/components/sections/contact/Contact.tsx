@@ -35,7 +35,17 @@ export default function Contact() {
   const [copied, setCopied] = useState(false);
 
   const emailRef = useRef<HTMLSpanElement>(null);
+  const msgRef = useRef<HTMLTextAreaElement>(null);
   const resetTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const el = msgRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const nextH = Math.min(el.scrollHeight, 260);
+    el.style.height = `${nextH}px`;
+    el.style.overflowY = el.scrollHeight > 260 ? "auto" : "hidden";
+  }, [message]);
 
   useEffect(() => {
     return () => {
@@ -227,9 +237,10 @@ export default function Contact() {
             <label className="ct-field">
               <span className="ct-label">Message</span>
               <textarea
+                ref={msgRef}
                 name="message"
-                rows={3}
-                placeholder="What's on your mind? Internship opportunity, project idea, or just saying hi..."
+                rows={4}
+                placeholder="Write your message..."
                 value={message}
                 onChange={(e) => onEdit(setMessage, "message")(e.target.value)}
                 disabled={sending}
