@@ -33,8 +33,8 @@ const SWEEP_MS = 1300;
 const JITTER_MS = 450;
 const DECODE_MS = 280;
 
-/** How often (ms) the finished picture flips a few digits. */
-const FLIP_MS = 220;
+/** How often (ms) the finished picture gently flips a few digits. */
+const FLIP_MS = 90;
 
 type Cell = {
   x: number;
@@ -59,9 +59,13 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
     let cells: Cell[] = [];
     let cellW = 0;
     let cellH = 0;
+    let halfW = 0;
+    let halfH = 0;
     let font = "";
-    let builtW = 0; // size the cells were built for
+    let builtW = 0; // CSS layout size the cells were built for
     let builtH = 0;
+    let bufW = 0; // physical backing buffer size
+    let bufH = 0;
 
     const img = new Image();
     img.decoding = "async";
@@ -74,7 +78,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
 
     const drawCell = (c: Cell, color = c.color, ch = c.ch) => {
       ctx.fillStyle = color;
-      ctx.fillText(ch, c.x + cellW / 2, c.y + cellH / 2);
+      ctx.fillText(ch, c.x + halfW, c.y + halfH);
     };
     const clearCell = (c: Cell) => ctx.clearRect(c.x, c.y, cellW, cellH);
     const randomDigit = () => (Math.random() < 0.5 ? "0" : "1");
@@ -88,19 +92,30 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       if (!W || !H || !img.naturalWidth) return false;
       builtW = W;
       builtH = H;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Scale column density to canvas width so mobile digits stay legible (>= ~4px) and 60fps
-      const cols = Math.round(Math.max(92, Math.min(COLUMNS, W * 0.36)));
-      // monospace digits are about 0.6em wide; rows are packed a bit tighter
-      cellW = W / cols;
+      // Always supersample at 2x and draw in exact integer buffer pixels so
+      // fractional DPI displays (e.g. 125%/150% Windows laptops) never produce
+      // periodic horizontal scanlines from subpixel glyph-baseline rounding.
+      const scale = 2;
+      bufW = Math.round(W * scale);
+      bufH = Math.round(H * scale);
+      canvas.width = bufW;
+      canvas.height = bufH;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // Scale column density to CSS width so mobile digits stay legible and 60fps
+      const targetCols = Math.round(Math.max(92, Math.min(COLUMNS, W * 0.36)));
+      // Snap cell dimensions to exact integer backing pixels to eliminate moire bands
+      cellW = Math.max(2, Math.round(bufW / targetCols));
+      const cols = Math.floor(bufW / cellW);
       const fontPx = cellW / 0.6;
-      cellH = fontPx * 0.82;
-      font = `600 ${fontPx}px ${family}`;
-      const rows = Math.floor(H / cellH);
+      cellH = Math.max(2, Math.round(fontPx * 0.82));
+      const rows = Math.floor(bufH / cellH);
+      halfW = Math.floor(cellW / 2);
+      halfH = Math.floor(cellH / 2);
+      const offX = Math.floor((bufW - cols * cellW) / 2);
+      const offY = Math.floor((bufH - rows * cellH) / 2);
+      font = `600 ${fontPx.toFixed(2)}px ${family}`;
 
       // shrink the photo to one pixel per cell, then read the colours
       const off = document.createElement("canvas");
@@ -118,8 +133,8 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
           const a = px[k + 3];
           if (a < 24) continue; // background: no digit
           next.push({
-            x: i * cellW,
-            y: j * cellH,
+            x: offX + i * cellW,
+            y: offY + j * cellH,
             color: `rgba(${lift(px[k])},${lift(px[k + 1])},${lift(px[k + 2])},${(a / 255).toFixed(2)})`,
             ch: randomDigit(),
             // top rows start first; a little randomness makes the scan line uneven
@@ -130,7 +145,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       }
       cells = next;
 
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, bufW, bufH);
       ctx.font = font;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -141,7 +156,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
      *  leaves no leftover marks from digits that were drawn earlier. */
     function drawAll() {
       if (!ctx) return;
-      ctx.clearRect(0, 0, builtW, builtH);
+      ctx.clearRect(0, 0, bufW, bufH);
       for (const c of cells) {
         c.state = 2;
         drawCell(c);
@@ -159,9 +174,12 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
         let pending = 0;
         for (const c of cells) {
           if (c.state === 2) continue;
-          pending++;
-          if (t < c.delay) continue;
+          if (t < c.delay) {
+            pending++;
+            continue;
+          }
           if (t < c.delay + DECODE_MS) {
+            pending++;
             // appearing: a flickering random digit, already in its real colour
             if (c.state === 0 || scramble) {
               c.state = 1;
@@ -176,17 +194,17 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
           }
         }
         if (pending && !cancelled) raf = requestAnimationFrame(step);
-        else {
-          drawAll(); // one clean redraw when the reveal ends
-          onDone();
-        }
+        else if (!cancelled) onDone();
       };
       raf = requestAnimationFrame(step);
     }
 
-    /** Flip a few random digits in-place (avoid redrawing all ~15,000 digits every 220ms). */
+    /** Gently flip a small trickle of random digits in-place with a smooth ramp-in
+     *  so the handoff from the reveal sweep into ambient shimmer is seamless. */
+    let flipTick = 0;
     function flip() {
-      const n = Math.max(1, Math.round(cells.length * 0.008));
+      const ramp = Math.min(1, ++flipTick / 5);
+      const n = Math.max(1, Math.round(cells.length * 0.0025 * ramp));
       for (let i = 0; i < n; i++) {
         const c = cells[(Math.random() * cells.length) | 0];
         if (!c) continue;
