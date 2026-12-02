@@ -19,9 +19,9 @@ import { hero } from "@/data/profile";
 const PHOTO = encodeURI(hero.photo.src);
 
 /** Digits are thin, so the picture looks darker than the photo. These lift it back:
- *  colour = LIFT + original * GAIN (dark hair stays dark but still visible). */
-const GAIN = 1.15;
-const LIFT = 28;
+ *  colour = LIFT + original * GAIN (punchy contrast keeps eyes & smile crisp). */
+const GAIN = 1.24;
+const LIFT = 18;
 
 /** Target number of digit columns across the picture on desktop; scales down cleanly
  *  on narrow mobile canvases so digits stay crisp, visible, and 60fps. */
@@ -47,11 +47,28 @@ type Cell = {
 
 export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const clipRef = useRef<HTMLDivElement>(null);
+  const holdRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
+    const clipEl = clipRef.current;
+    const holdEl = holdRef.current;
     if (!canvas || !ctx) return;
+
+    const setUnderlay = (p: number) => {
+      if (!clipEl || !holdEl) return;
+      const clamped = Math.max(0, Math.min(1, p));
+      if (clamped >= 0.999) {
+        clipEl.style.transform = "translate3d(0, 0, 0)";
+        holdEl.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+      const shift = ((1 - clamped) * builtH * 1.2).toFixed(2);
+      clipEl.style.transform = `translate3d(0, -${shift}px, 0)`;
+      holdEl.style.transform = `translate3d(0, ${shift}px, 0)`;
+    };
 
     let cancelled = false;
     let flicker = 0;
@@ -115,7 +132,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       halfH = Math.floor(cellH / 2);
       const offX = Math.floor((bufW - cols * cellW) / 2);
       const offY = Math.floor((bufH - rows * cellH) / 2);
-      font = `600 ${fontPx.toFixed(2)}px ${family}`;
+      font = `700 ${fontPx.toFixed(2)}px ${family}`;
 
       // shrink the photo to one pixel per cell, then read the colours
       const off = document.createElement("canvas");
@@ -167,6 +184,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
     function reveal(onDone: () => void) {
       let start = 0;
       let frame = 0;
+      const underlaySpan = SWEEP_MS + DECODE_MS * 0.85;
       const step = (now: number) => {
         if (!start) start = now;
         const t = now - start;
@@ -193,8 +211,12 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
             drawCell(c);
           }
         }
+        setUnderlay(t / underlaySpan);
         if (pending && !cancelled) raf = requestAnimationFrame(step);
-        else if (!cancelled) onDone();
+        else if (!cancelled) {
+          setUnderlay(1);
+          onDone();
+        }
       };
       raf = requestAnimationFrame(step);
     }
@@ -220,8 +242,10 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       started = true;
       if (reduce) {
         drawAll(); // reduced motion: no reveal, no flicker
+        setUnderlay(1);
         return;
       }
+      setUnderlay(0);
       reveal(() => {
         if (!cancelled) flicker = window.setInterval(flip, FLIP_MS);
       });
@@ -238,7 +262,10 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       if (canvas.clientWidth === builtW && canvas.clientHeight === builtH)
         return;
       cancelAnimationFrame(raf);
-      if (build()) drawAll();
+      if (build()) {
+        drawAll();
+        setUnderlay(1);
+      }
     });
 
     // Wait for the image independently of font loading so a slow/rejected font never cancels the photo
@@ -250,7 +277,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
     });
 
     const loadFont = Promise.race([
-      document.fonts?.load(`600 10px ${family}`).catch(() => undefined) ?? Promise.resolve(),
+      document.fonts?.load(`700 10px ${family}`).catch(() => undefined) ?? Promise.resolve(),
       new Promise<void>((resolve) => window.setTimeout(resolve, 350)),
     ]);
 
@@ -271,5 +298,15 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
     };
   }, [reduce]);
 
-  return <canvas ref={ref} aria-hidden="true" />;
+  return (
+    <div className="ios-binary-wrap" aria-hidden="true">
+      <div className="ios-binary-clip" ref={clipRef}>
+        <div className="ios-binary-hold" ref={holdRef}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ios-binary-base" src={PHOTO} alt="" draggable={false} />
+        </div>
+      </div>
+      <canvas ref={ref} />
+    </div>
+  );
 }
