@@ -25,6 +25,8 @@
   width: var(--road-w);
   margin-left: calc(var(--road-w) / -2);
   border-radius: 999px;
+  overflow: hidden;
+  contain: layout paint;
   background: color-mix(in srgb, var(--surface) 75%, transparent);
   box-shadow:
     inset 1px 0 0 var(--line-2),
@@ -34,42 +36,69 @@
   mask-image: linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
 }
 
-/* dashed centre line that slowly "drives" */
+/* dashed centre line that slowly "drives" on the GPU compositor */
 .ed-lane,
 .ed-lit {
   position: absolute;
-  top: 0;
+  top: -34px;
   bottom: 0;
   left: 50%;
   width: 2px;
   margin-left: -1px;
   background: repeating-linear-gradient(180deg, var(--dash) 0 16px, transparent 16px 34px);
   animation: ed-drive 1.8s linear infinite;
+  will-change: transform;
+}
+
+.ed-road[data-active="false"] .ed-lane,
+.ed-road[data-active="false"] .ed-lit {
+  animation-play-state: paused;
 }
 
 .ed-lane {
   --dash: var(--line-2);
 }
 
-/* the lit part of the line: grows from the top as you scroll (--lit is set in Education.tsx) */
+/* GPU-composited clip pair: .ed-lit-clip shifts up to mask the unlit lower part,
+   while .ed-lit-hold counter-shifts down by the exact same offset so the dashes
+   stay locked pixel-for-pixel onto .ed-lane with zero clip-path/filter repaints. */
+.ed-lit-clip,
+.ed-lit-hold {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.ed-lit-clip {
+  overflow: hidden;
+  contain: layout paint;
+  transform: translate3d(0, -100%, 0);
+}
+
+.ed-lit-hold {
+  transform: translate3d(0, 100%, 0);
+}
+
+/* the lit part of the line: glows softly without expensive per-frame drop-shadow filters */
 .ed-lit {
   --dash: var(--accent);
-  filter: drop-shadow(0 0 5px var(--accent));
-  clip-path: inset(0 0 calc((1 - var(--lit, 0)) * 100%) 0);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 42%, transparent);
 }
 
 @keyframes ed-drive {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
   to {
-    background-position: 0 34px;
+    transform: translate3d(0, 34px, 0);
   }
 }
 
-/* a little headlight at the end of the lit line */
-.ed-road::after {
-  content: "";
+/* a little headlight at the end of the lit line (driven via GPU translate3d in Education.tsx) */
+.ed-headlight {
   position: absolute;
+  top: 0;
   left: 50%;
-  top: calc(var(--lit, 0) * 100%);
   width: 10px;
   height: 10px;
   margin: -5px 0 0 -5px;
@@ -78,7 +107,9 @@
   box-shadow:
     0 0 12px 3px var(--accent),
     0 0 40px 10px var(--glow-a);
-  opacity: calc(var(--lit, 0) * 40);
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
 }
 
 /* ---------- sign at the top and start at the bottom ---------- */

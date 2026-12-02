@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { education, educationRoad, type EducationStop } from "@/data/profile";
 import { useInView } from "@/hooks/useInView";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import SectionHeader from "@/components/ui/SectionHeader";
 import "./education.css";
 
@@ -13,41 +14,143 @@ import "./education.css";
  * top shows where the road goes next. The centre line lights up as you scroll.
  */
 export default function Education() {
-  const roadRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const roadElRef = useRef<HTMLDivElement>(null);
+  const clipRef = useRef<HTMLSpanElement>(null);
+  const holdRef = useRef<HTMLSpanElement>(null);
+  const headRef = useRef<HTMLSpanElement>(null);
+  const reduced = useReducedMotion();
 
-  // light the road from the top as the visitor scrolls through it
+  // Light the road from the top using GPU-composited translate3d + smooth rAF interpolation.
+  // Avoids per-scroll clip-path/filter/top repaints and bridges coarse mobile touch scroll bursts.
   useEffect(() => {
-    const el = roadRef.current;
-    if (!el) return;
+    const mapEl = mapRef.current;
+    const roadEl = roadElRef.current;
+    const clipEl = clipRef.current;
+    const holdEl = holdRef.current;
+    const headEl = headRef.current;
+    if (!mapEl || !roadEl || !clipEl || !holdEl || !headEl) return;
+
     let frame = 0;
-    const update = () => {
+    let visible = false;
+    let initialized = false;
+    let snapIfEdge = false;
+    let current = 0;
+    let lastTime = 0;
+    let lastTop = Number.NaN;
+    let lastHeight = 0;
+    let lastMoveTime = 0;
+
+    const apply = (progress: number, height: number) => {
+      const y = progress * height;
+      const shift = Math.max(0, height - y);
+      const shiftStr = shift.toFixed(2);
+      if (shift > 0.005) {
+        clipEl.style.transform = `translate3d(0, -${shiftStr}px, 0)`;
+        holdEl.style.transform = `translate3d(0, ${shiftStr}px, 0)`;
+      } else {
+        clipEl.style.transform = "translate3d(0, 0, 0)";
+        holdEl.style.transform = "translate3d(0, 0, 0)";
+      }
+      headEl.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+      headEl.style.opacity = Math.min(1, progress * 40).toFixed(3);
+    };
+
+    const tick = (now: number) => {
       frame = 0;
-      const r = el.getBoundingClientRect();
-      const reach = window.innerHeight * 0.6 - r.top; // how far the "headlight" has got
-      const p = Math.max(0, Math.min(1, reach / r.height));
-      el.style.setProperty("--lit", p.toFixed(4));
+      const r = mapEl.getBoundingClientRect();
+      const h = r.height;
+      if (h <= 0) return;
+
+      const reach = window.innerHeight * 0.6 - r.top;
+      const target = Math.max(0, Math.min(1, reach / h));
+      const moved = Number.isNaN(lastTop) || Math.abs(r.top - lastTop) > 0.25 || Math.abs(h - lastHeight) > 0.5;
+      if (moved) {
+        lastTop = r.top;
+        lastHeight = h;
+        lastMoveTime = now;
+      }
+
+      if (!initialized || reduced || (snapIfEdge && (target === 0 || target === 1))) {
+        current = target;
+        initialized = true;
+      } else {
+        const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
+        const alpha = 1 - Math.exp(-dt * 20);
+        current += (target - current) * alpha;
+        if (Math.abs(target - current) < 0.0004) current = target;
+      }
+      snapIfEdge = false;
+
+      lastTime = now;
+      apply(current, h);
+
+      // Keep tracking smoothly while converging or while momentum scroll is still moving
+      const settling = Math.abs(target - current) >= 0.0004;
+      const scrolling = visible && now - lastMoveTime < 140;
+      if (settling || scrolling) {
+        frame = requestAnimationFrame(tick);
+      }
     };
+
+    const wake = () => {
+      lastMoveTime = performance.now();
+      if (!frame) {
+        lastTime = lastMoveTime;
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (visible || !initialized) wake();
     };
-    onScroll();
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const nextVisible = entries[0]?.isIntersecting ?? false;
+        if (!visible && nextVisible) snapIfEdge = true;
+        visible = nextVisible;
+        roadEl.dataset.active = visible ? "true" : "false";
+        if (visible) wake();
+      },
+      { rootMargin: "250px 0px" },
+    );
+    io.observe(mapEl);
+
+    const ro = new ResizeObserver(() => {
+      lastHeight = 0;
+      wake();
+    });
+    ro.observe(mapEl);
+
+    wake();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("touchmove", onScroll, { passive: true });
+    window.addEventListener("resize", wake, { passive: true });
+
     return () => {
       cancelAnimationFrame(frame);
+      io.disconnect();
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("touchmove", onScroll);
+      window.removeEventListener("resize", wake);
     };
-  }, []);
+  }, [reduced]);
 
   return (
     <section id="education" className="ed" aria-labelledby="education-title">
       <SectionHeader id="education" title="The road so far" sub="From school to university. The newest stop is at the top, and the road keeps going." />
 
-      <div className="ed-map" ref={roadRef}>
-        <div className="ed-road" aria-hidden="true">
+      <div className="ed-map" ref={mapRef}>
+        <div className="ed-road" ref={roadElRef} data-active="false" aria-hidden="true">
           <span className="ed-lane" />
-          <span className="ed-lit" />
+          <span className="ed-lit-clip" ref={clipRef}>
+            <span className="ed-lit-hold" ref={holdRef}>
+              <span className="ed-lit" />
+            </span>
+          </span>
+          <span className="ed-headlight" ref={headRef} />
         </div>
 
         <p className="ed-sign">
