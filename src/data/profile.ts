@@ -638,7 +638,7 @@ export const projects: Project[] = [
     accent: "#2563eb",
     built: [
       "Decoupled Java 21 microservices architecture fronted by a reactive Spring Cloud Gateway (Netty) enforcing stateless JWT validation, RBAC, and upstream context propagation.",
-      "Multi-role onboarding for customers, merchants, and couriers with admin approval, rejection, and suspension lifecycles.",
+      "Multi-role onboarding for customers, merchants, and couriers with admin approval, rejection, and suspension lifecycles, plus secure delivery proof uploads via AWS S3 pre-signed URLs.",
       "Unified local and social login supporting Google OAuth 2.0, Apple Sign In (live JWKS), and Facebook Login (HMAC-SHA256) with single-use rotating refresh tokens.",
       "Multi-database PostgreSQL 15 Docker Compose setup, interactive OpenAPI 3 / Swagger UI, 89 hermetic JUnit 5 tests, and automated GitHub Actions CI.",
     ],
@@ -647,6 +647,7 @@ export const projects: Project[] = [
       { name: "Spring Boot", icon: "spring" },
       { name: "Spring Cloud", glyph: "SC" },
       { name: "PostgreSQL", icon: "postgresql" },
+      { name: "AWS S3", icon: "amazons3" },
       { name: "JWT", icon: "jwt" },
       { name: "Docker", icon: "docker" },
       { name: "Swagger", icon: "swagger" },
