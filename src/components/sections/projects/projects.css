@@ -238,8 +238,24 @@
   box-shadow: 0 24px 56px -34px rgba(0, 0, 0, 0.72);
   overflow: hidden;
   isolation: isolate;
-  /* a new card rises out of the stack */
-  animation: pj-in 0.6s var(--ease) both;
+  /* Pure GPU-composited directional entrance (no expensive filter: blur on mobile) */
+  animation: pj-in 0.34s var(--ease) both;
+  will-change: transform, opacity;
+}
+
+.pj-card[data-dir="1"] {
+  --pj-x: 34px;
+  --pj-y: 0px;
+}
+
+.pj-card[data-dir="-1"] {
+  --pj-x: -34px;
+  --pj-y: 0px;
+}
+
+.pj-card[data-dir="0"] {
+  --pj-x: 0px;
+  --pj-y: 16px;
 }
 
 :root[data-theme="light"] .pj-card {
@@ -249,13 +265,11 @@
 @keyframes pj-in {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.97);
-    filter: blur(4px);
+    transform: translate3d(var(--pj-x, 0px), var(--pj-y, 16px), 0) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: none;
-    filter: none;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

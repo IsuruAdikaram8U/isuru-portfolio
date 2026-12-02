@@ -22,9 +22,12 @@ const VISIBLE = 5;
 export default function Projects() {
   const total = projects.length;
   const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const [first, setFirst] = useState(0); // first project shown in the list window
   const [preview, setPreview] = useState<{ src: string; alt: string; name: string } | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const preloadedAllRef = useRef(false);
   const current = projects[index];
 
   // on small screens the list is a sideways row of chips: keep the chosen chip in view
@@ -35,12 +38,48 @@ export default function Projects() {
     list.scrollTo({ left: tab.offsetLeft - list.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
   }, [index]);
 
+  // Preload & decode adjacent project screenshots immediately so swipes never stall waiting on network/decode
+  useEffect(() => {
+    const neighbors = [
+      projects[(index + 1) % total],
+      projects[(index - 1 + total) % total],
+    ];
+    for (const p of neighbors) {
+      if (!p?.image) continue;
+      const img = new window.Image();
+      img.src = p.image.src;
+      img.decode?.().catch(() => undefined);
+    }
+  }, [index, total]);
+
+  // Warm the remaining lightweight WebP screenshots once the user scrolls near Projects
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || preloadedAllRef.current) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || preloadedAllRef.current) return;
+        preloadedAllRef.current = true;
+        for (const p of projects) {
+          if (!p.image) continue;
+          const img = new window.Image();
+          img.src = p.image.src;
+        }
+        io.disconnect();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // allow other sections (e.g. Achievements "Built TrustLens LK →") to jump directly to a specific project card
   useEffect(() => {
     const onSelect = (e: Event) => {
       const id = (e as CustomEvent<string>).detail;
       const target = projects.findIndex((p) => p.id === id);
       if (target < 0) return;
+      setDir(0);
       setIndex(target);
       const maxFirst = Math.max(0, total - VISIBLE);
       setFirst(Math.max(0, Math.min(maxFirst, target - Math.floor(VISIBLE / 2))));
@@ -49,8 +88,10 @@ export default function Projects() {
     return () => window.removeEventListener("portfolio:select-project", onSelect);
   }, [total]);
 
-  const go = (target: number) => {
+  const go = (target: number, stepDir?: -1 | 0 | 1) => {
     const i = ((target % total) + total) % total;
+    if (i === index) return;
+    setDir(stepDir ?? (target > index ? 1 : -1));
     setIndex(i);
     // keep the chosen project centered inside the visible window when possible
     const maxFirst = Math.max(0, total - VISIBLE);
@@ -58,15 +99,15 @@ export default function Projects() {
   };
 
   const deckSwipe = useSwipe({
-    onSwipeLeft: () => go(index + 1),
-    onSwipeRight: () => go(index - 1),
+    onSwipeLeft: () => go(index + 1, 1),
+    onSwipeRight: () => go(index - 1, -1),
   });
 
   const hiddenAbove = first;
   const hiddenBelow = Math.max(0, total - first - VISIBLE);
 
   return (
-    <section id="projects" className="pj" aria-labelledby="projects-title">
+    <section ref={sectionRef} id="projects" className="pj" aria-labelledby="projects-title">
       <SectionHeader
         id="projects"
         title="Things I've built"
@@ -138,11 +179,16 @@ export default function Projects() {
         </div>
 
         {/* ---------- right: the card, with two cards peeking out underneath ---------- */}
-        <div className="pj-pile" style={{ "--tint": current.accent } as React.CSSProperties} {...deckSwipe}>
+        <div
+          className="pj-pile"
+          style={{ "--tint": current.accent, touchAction: "pan-y" } as React.CSSProperties}
+          {...deckSwipe}
+        >
           {/* key = project id: a new card mounts (and animates in) each time */}
           <ProjectCard
             key={current.id}
             project={current}
+            dir={dir}
             onPreview={(img) => setPreview({ src: img.src, alt: img.alt, name: current.name })}
           />
         </div>
@@ -161,9 +207,11 @@ export default function Projects() {
 
 function ProjectCard({
   project: p,
+  dir,
   onPreview,
 }: {
   project: Project;
+  dir: -1 | 0 | 1;
   onPreview: (img: NonNullable<Project["image"]>) => void;
 }) {
   const isFuture = p.type === "Future project" || p.status === "Future idea" || p.status === "Upcoming";
@@ -180,7 +228,7 @@ function ProjectCard({
           : p.id;
 
   return (
-    <article id="pj-panel" role="tabpanel" aria-labelledby={`pj-tab-${p.id}`} className="pj-card">
+    <article id="pj-panel" role="tabpanel" aria-labelledby={`pj-tab-${p.id}`} className="pj-card" data-dir={dir}>
       {/* left: screenshot, technologies, links */}
       <div className="pj-media">
         <div className="pj-shot">
@@ -194,6 +242,7 @@ function ProjectCard({
             <button
               type="button"
               className="pj-view pj-view-shot"
+              style={{ aspectRatio: `${p.image.width} / ${p.image.height}` }}
               onClick={() => onPreview(p.image!)}
               aria-label={`Inspect ${p.name} UI screenshot`}
             >
@@ -202,6 +251,7 @@ function ProjectCard({
                 alt={p.image.alt}
                 width={p.image.width}
                 height={p.image.height}
+                decoding="async"
                 unoptimized
                 draggable={false}
               />

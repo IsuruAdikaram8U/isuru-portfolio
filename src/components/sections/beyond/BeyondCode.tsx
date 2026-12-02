@@ -46,24 +46,11 @@ export default function BeyondCode() {
     }));
   }, []);
 
-  // Pause the RAF loop when this section is scrolled out of view
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visibleRef.current = entry.isIntersecting;
-      },
-      { rootMargin: "120px 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // 60fps curved 3D concave cylinder slideshow engine
+  // 60fps curved 3D concave cylinder slideshow engine — runs ONLY while section is visible in viewport
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    const section = sectionRef.current;
+    if (!stage || !section) return;
 
     const count = loopItems.length;
     const totalSpan = count * STRIDE;
@@ -72,54 +59,92 @@ export default function BeyondCode() {
     let last = performance.now();
 
     const layout = (now: number) => {
+      raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
-      if (visibleRef.current) {
-        const targetVel = reduce || hoveredRef.current ? 0 : BASE_SPEED;
-        velRef.current += (targetVel - velRef.current) * 0.09;
-        offsetRef.current = (offsetRef.current + velRef.current * dt) % totalSpan;
+      const targetVel = reduce || hoveredRef.current ? 0 : BASE_SPEED;
+      velRef.current += (targetVel - velRef.current) * 0.09;
+      offsetRef.current = (offsetRef.current + velRef.current * dt) % totalSpan;
 
-        const stageW = stage.clientWidth || 1200;
-        const halfW = Math.max(320, stageW * 0.5);
+      const stageW = stage.clientWidth || 1200;
+      const halfW = Math.max(320, stageW * 0.5);
 
-        for (let i = 0; i < count; i++) {
-          const node = cardRefs.current[i];
-          if (!node) continue;
+      for (let i = 0; i < count; i++) {
+        const node = cardRefs.current[i];
+        if (!node) continue;
 
-          // Wrap x seamlessly into [-halfSpan, +halfSpan]
-          let x = ((i * STRIDE - offsetRef.current) % totalSpan + totalSpan) % totalSpan;
-          if (x > halfSpan) x -= totalSpan;
+        // Wrap x seamlessly into [-halfSpan, +halfSpan]
+        let x = ((i * STRIDE - offsetRef.current) % totalSpan + totalSpan) % totalSpan;
+        if (x > halfSpan) x -= totalSpan;
 
-          // Hide off-screen cards to keep paint & hit-testing clean
-          if (Math.abs(x) > halfW + CARD_W * 1.4) {
-            node.style.opacity = "0";
-            node.style.visibility = "hidden";
-            continue;
-          }
-
-          // Normalized horizontal position: -1 (left edge) -> 0 (center) -> +1 (right edge)
-          const u = Math.max(-1.25, Math.min(1.25, x / halfW));
-          const u2 = u * u;
-
-          // Concave inward curve with strictly non-negative Z so EVERY card stays in front of the stage plane & clickable
-          const rotY = -u * 28;
-          const z = u2 * 110;
-          const scale = 0.84 + Math.min(1.1, u2) * 0.14;
-
-          node.style.opacity = "1";
-          node.style.visibility = "visible";
-          node.style.zIndex = String(Math.round(20 + u2 * 30));
-          node.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        // Hide off-screen cards to keep paint & hit-testing clean
+        if (Math.abs(x) > halfW + CARD_W * 1.4) {
+          node.style.opacity = "0";
+          node.style.visibility = "hidden";
+          continue;
         }
+
+        // Normalized horizontal position: -1 (left edge) -> 0 (center) -> +1 (right edge)
+        const u = Math.max(-1.25, Math.min(1.25, x / halfW));
+        const u2 = u * u;
+
+        // Concave inward curve with strictly non-negative Z so EVERY card stays in front of the stage plane & clickable
+        const rotY = -u * 28;
+        const z = u2 * 110;
+        const scale = 0.84 + Math.min(1.1, u2) * 0.14;
+
+        node.style.opacity = "1";
+        node.style.visibility = "visible";
+        node.style.zIndex = String(Math.round(20 + u2 * 30));
+        node.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       }
 
+      if (visibleRef.current) {
+        raf = requestAnimationFrame(layout);
+      }
+    };
+
+    const startLoop = () => {
+      if (raf) return;
+      last = performance.now();
       raf = requestAnimationFrame(layout);
     };
 
-    raf = requestAnimationFrame(layout);
-    return () => cancelAnimationFrame(raf);
+    const stopLoop = () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+        if (entry.isIntersecting) startLoop();
+        else stopLoop();
+      },
+      { rootMargin: "160px 0px" },
+    );
+    io.observe(section);
+
+    return () => {
+      io.disconnect();
+      stopLoop();
+    };
   }, [loopItems.length, reduce]);
+
+  // Preload adjacent Spotlight photos so swiping Prev/Next is instant
+  useEffect(() => {
+    if (selectedIndex === null) return;
+    const n = beyondGallery.length;
+    for (const idx of [(selectedIndex + 1) % n, (selectedIndex - 1 + n) % n]) {
+      const src = beyondGallery[idx]?.src;
+      if (!src) continue;
+      const img = new window.Image();
+      img.src = src;
+      img.decode?.().catch(() => undefined);
+    }
+  }, [selectedIndex]);
 
   const selectPhoto = useCallback(
     (sourceIdx: number) => {
