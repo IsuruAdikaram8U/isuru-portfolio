@@ -638,7 +638,7 @@ export const projects: Project[] = [
     accent: "#2563eb",
     built: [
       "Decoupled Java 21 microservices architecture fronted by a reactive Spring Cloud Gateway (Netty) enforcing stateless JWT validation, RBAC, and upstream context propagation.",
-      "Next.js & React 19 TypeScript portal featuring live STOMP/SockJS WebSocket parcel tracking, multi-role onboarding with admin approval lifecycles, and secure delivery proof uploads via AWS S3 pre-signed URLs.",
+      "Installable Next.js & React 19 TypeScript PWA featuring live STOMP/SockJS WebSocket parcel tracking, multi-role onboarding with admin approval lifecycles, and secure delivery proof uploads via AWS S3 pre-signed URLs.",
       "Unified local and social login supporting Google OAuth 2.0, Apple Sign In (live JWKS), and Facebook Login (HMAC-SHA256) with single-use rotating refresh tokens.",
       "Multi-database PostgreSQL 15 Docker Compose setup, interactive OpenAPI 3 / Swagger UI, 89 hermetic JUnit 5 backend tests with Vitest frontend testing, and automated GitHub Actions CI.",
     ],
@@ -650,6 +650,7 @@ export const projects: Project[] = [
       { name: "React 19", icon: "react" },
       { name: "TypeScript", icon: "typescript" },
       { name: "Tailwind CSS", icon: "tailwindcss" },
+      { name: "Progressive Web App", glyph: "PWA" },
       { name: "PostgreSQL", icon: "postgresql" },
       { name: "AWS S3", icon: "amazons3" },
       { name: "WebSocket", glyph: "⇄" },
