@@ -14,7 +14,10 @@ export default function SmoothScroll() {
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (reduce) {
+    // Only run Lenis on fine-pointer (desktop) devices; touch phones use native
+    // GPU-composited momentum & smooth scroll with zero main-thread RAF overhead.
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (reduce || isCoarsePointer) {
       registerLenis(null);
       return;
     }

@@ -20,11 +20,11 @@ export default function ScrollToTop() {
   const reduce = useReducedMotion();
 
   const [visible, setVisible] = useState(false);
-  const [percent, setPercent] = useState(0);
   const [atBottom, setAtBottom] = useState(false);
   const [scrollingUp, setScrollingUp] = useState(false);
 
   const ringRef = useRef<SVGCircleElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
   const resetTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -44,7 +44,12 @@ export default function ScrollToTop() {
         ringRef.current.style.strokeDashoffset = (RING_C * (1 - ringP)).toFixed(2);
       }
 
-      setPercent(bottom ? 100 : Math.min(99, Math.floor(p * 100)));
+      // Update percentage directly on the DOM node so scrolling triggers zero React re-renders
+      if (pctRef.current) {
+        const nextPct = bottom ? 100 : Math.min(99, Math.floor(p * 100));
+        pctRef.current.textContent = `${nextPct}%`;
+      }
+
       setAtBottom(bottom);
       setVisible(y > 280);
     };
@@ -110,7 +115,7 @@ export default function ScrollToTop() {
       </svg>
 
       <span className="st-inner" aria-hidden="true">
-        <span className="st-pct">{percent}%</span>
+        <span ref={pctRef} className="st-pct">0%</span>
         <svg className="st-arrow" viewBox="0 0 16 16">
           <path d="M8 12.5V3.5M4.2 7.2 8 3.5l3.8 3.7" />
         </svg>

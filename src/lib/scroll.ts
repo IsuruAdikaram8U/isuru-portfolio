@@ -9,6 +9,10 @@ export function registerLenis(instance: Lenis | null) {
   activeLenis = instance;
 }
 
+/** Gentle cubic ease-in-out so long scrolls glide smoothly without a jerky launch. */
+const easeInOutCubic = (t: number) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
 /** Smoothly scroll to a section by its id ("home" goes to the very top) and update the URL hash. */
 export function scrollToSection(id: string) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,9 +21,17 @@ export function scrollToSection(id: string) {
   if (activeLenis && !reduce) {
     // Ensure Lenis is running even if a mobile menu or modal just unlocked overflow in the same tick
     activeLenis.start();
-    activeLenis.scrollTo(el ?? 0, { offset: el ? -NAV_OFFSET : 0, duration: 0.9, force: true });
+    const targetY = !el ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET);
+    const dist = Math.abs(targetY - window.scrollY);
+    const duration = Math.min(1.2, Math.max(0.65, dist / 3600));
+    activeLenis.scrollTo(el ?? 0, {
+      offset: el ? -NAV_OFFSET : 0,
+      duration,
+      easing: easeInOutCubic,
+      force: true,
+    });
   } else {
-    const top = !el ? 0 : el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+    const top = !el ? 0 : Math.max(0, el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET);
     window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   }
 
@@ -31,7 +43,12 @@ export function scrollToTop(reduce: boolean) {
   history.replaceState(null, "", location.pathname);
   if (activeLenis && !reduce) {
     activeLenis.start();
-    activeLenis.scrollTo(0, { duration: 0.9, force: true });
+    const duration = Math.min(1.25, Math.max(0.75, window.scrollY / 4200));
+    activeLenis.scrollTo(0, {
+      duration,
+      easing: easeInOutCubic,
+      force: true,
+    });
   } else {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   }
