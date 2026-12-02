@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { DM_Sans, JetBrains_Mono, Sora } from "next/font/google";
+import { profile } from "@/data/profile";
 import "./globals.css";
+
+const SITE_URL = "https://isuru-adikaram.vercel.app";
 
 // Fonts become CSS variables; globals.css turns them into --f-display, --f-body, --f-mono, ...
 const sora = Sora({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-sora", display: "swap" });
@@ -8,15 +11,103 @@ const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], vari
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["600"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Isuru Adikaram · Portfolio",
+  metadataBase: new URL(SITE_URL),
+  title: "Isuru Adikaram · Full-Stack & Backend Software Engineering Portfolio",
   description:
-    "Portfolio of Isuru Adikaram — Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa.",
-  openGraph: {
-    title: "Isuru Adikaram · Portfolio",
-    description:
-      "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa. Projects, achievements, and certifications.",
-    type: "website",
+    "Official portfolio of Isuru Adikaram — 3rd-year IT undergraduate at the University of Moratuwa and Full-Stack Software Engineering Intern focused on Backend Engineering. Explore projects, hackathon wins, and certifications.",
+  keywords: [
+    "Isuru Adikaram",
+    "Isuru Adikaram Portfolio",
+    "Isuru Adikaram Moratuwa",
+    "University of Moratuwa",
+    "Software Engineering Intern",
+    "Full-Stack Developer",
+    "Backend Engineer",
+    "Java",
+    "Spring Boot",
+    "Next.js",
+    "React",
+    "Sri Lanka",
+  ],
+  authors: [{ name: profile.name, url: SITE_URL }],
+  creator: profile.name,
+  alternates: {
+    canonical: "/",
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Isuru Adikaram · Developer Portfolio",
+    description:
+      "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa. Projects, competitions, and certifications.",
+    url: SITE_URL,
+    siteName: "Isuru Adikaram",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Isuru Adikaram — Developer Portfolio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Isuru Adikaram · Developer Portfolio",
+    description:
+      "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa.",
+    images: ["/og-image.png"],
+  },
+};
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      name: profile.name,
+      url: SITE_URL,
+      jobTitle: "Full-Stack Software Engineering Intern (Backend-Focused)",
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "University of Moratuwa",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Moratuwa",
+        addressCountry: "LK",
+      },
+      sameAs: [profile.links.github, profile.links.linkedin, profile.links.facebook],
+      knowsAbout: [
+        "Java",
+        "Spring Boot",
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Django REST Framework",
+        "PostgreSQL",
+        "MySQL",
+        "Docker",
+        "Backend Engineering",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      name: "Isuru Adikaram · Portfolio",
+      url: SITE_URL,
+      author: { "@type": "Person", name: profile.name },
+    },
+  ],
 };
 
 /**
@@ -37,6 +128,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preload" as="image" href="/images/isuru-hero.webp" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
       </head>
       <body>{children}</body>
     </html>
