@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useOS } from "@/store/useOS";
 
 type Dot = {
   x: number;
@@ -25,8 +26,12 @@ const REPEL_FORCE = 0.65;
 export default function BackgroundDots() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduce = useReducedMotion();
+  const introOpen = useOS((s) => s.introOpen);
 
   useEffect(() => {
+    // Pause background canvas completely while the opaque Welcome intro covers the screen
+    if (introOpen) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -42,8 +47,10 @@ export default function BackgroundDots() {
     const mouse = { x: -9999, y: -9999, active: false };
 
     const buildDots = () => {
-      // Scale dot count gently with viewport area (between 42 and 92) so it stays airy and crisp
-      const count = Math.max(42, Math.min(92, Math.round((width * height) / 18500)));
+      // Keep dot count lighter on small mobile screens so scrolling & swiping stay 60fps
+      const maxCount = width < 768 ? 32 : 84;
+      const minCount = width < 768 ? 22 : 42;
+      const count = Math.max(minCount, Math.min(maxCount, Math.round((width * height) / 18500)));
       dots = Array.from({ length: count }, () => {
         const angle = Math.random() * Math.PI * 2;
         const speed = 0.14 + Math.random() * 0.24;
@@ -176,7 +183,7 @@ export default function BackgroundDots() {
       window.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
     };
-  }, [reduce]);
+  }, [reduce, introOpen]);
 
   return (
     <canvas

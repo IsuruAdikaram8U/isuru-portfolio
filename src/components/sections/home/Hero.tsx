@@ -86,9 +86,8 @@ export default function Hero() {
             alt={hero.photo.alt}
             width={hero.photo.width}
             height={hero.photo.height}
-            sizes="(max-width: 900px) 72vw, 540px"
+            unoptimized
             draggable={false}
-            preload
           />
         </div>
       </div>

@@ -65,6 +65,7 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
 
     const img = new Image();
     img.decoding = "async";
+    img.fetchPriority = "high";
     // next/font gives JetBrains Mono a generated name; read it from the CSS variable
     const family =
       getComputedStyle(document.documentElement)
@@ -183,14 +184,16 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
       raf = requestAnimationFrame(step);
     }
 
-    /** Flip a few random digits, then redraw the whole picture cleanly. */
+    /** Flip a few random digits in-place (avoid redrawing all ~15,000 digits every 220ms). */
     function flip() {
       const n = Math.max(1, Math.round(cells.length * 0.008));
       for (let i = 0; i < n; i++) {
         const c = cells[(Math.random() * cells.length) | 0];
-        if (c) c.ch = c.ch === "0" ? "1" : "0";
+        if (!c) continue;
+        c.ch = c.ch === "0" ? "1" : "0";
+        clearCell(c);
+        drawCell(c);
       }
-      drawAll();
     }
 
     let started = false;
@@ -230,11 +233,11 @@ export default function BinaryPhoto({ reduce }: { reduce: boolean }) {
 
     const loadFont = Promise.race([
       document.fonts?.load(`600 10px ${family}`).catch(() => undefined) ?? Promise.resolve(),
-      new Promise<void>((resolve) => window.setTimeout(resolve, 1200)),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 350)),
     ]);
 
-    loadImage
-      .then(() => loadFont)
+    // Fetch image and font in parallel so the decode reveal kicks off immediately
+    Promise.all([loadImage, loadFont])
       .then(() => {
         if (cancelled) return;
         ro.observe(canvas);

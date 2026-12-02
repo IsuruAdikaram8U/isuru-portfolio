@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Noto_Sans_Sinhala, Noto_Sans_Tamil, Sora } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Sora } from "next/font/google";
 import "./globals.css";
 
 // Fonts become CSS variables; globals.css turns them into --f-display, --f-body, --f-mono, ...
 const sora = Sora({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-sora", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-dm-sans", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-jetbrains", display: "swap" });
-const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], weight: ["600", "700"], variable: "--font-sinhala", display: "swap" });
-const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], weight: ["600", "700"], variable: "--font-tamil", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["600"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Isuru Adikaram · Portfolio",
@@ -34,9 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable} ${sinhala.variable} ${tamil.variable}`}
+      className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable}`}
     >
       <head>
+        <link rel="preload" as="image" href="/images/isuru-hero.webp" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>{children}</body>
