@@ -129,7 +129,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable}`}
     >
       <head>
-        <link rel="preload" as="image" href="/images/isuru-hero.webp" fetchPriority="high" />
+        <link rel="preload" as="image" href="/images/isuru-portrait.webp" fetchPriority="high" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script
           type="application/ld+json"

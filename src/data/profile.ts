@@ -149,7 +149,7 @@ export const hero = {
   focus: "Full-Stack",
   specialty: "Focused on Backend Engineering",
   lead: "3rd-year IT undergraduate at the University of Moratuwa. I enjoy solving complex problems and turning ideas into reliable, scalable backend architectures and clean, end-to-end web applications.",
-  photo: { src: "/images/isuru-hero.webp", alt: "Isuru Adikaram smiling, in a dark grey t-shirt", width: 1254, height: 1254 },
+  photo: { src: "/images/isuru-portrait.webp", alt: "Isuru Adikaram smiling, in a dark grey t-shirt", width: 1254, height: 1254 },
   building: { name: "Lectra", text: "a smart academic timetable system", url: "https://github.com/IsuruAdikaram8U/lectra" },
 };
 
