@@ -170,7 +170,7 @@ export const educationRoad = {
   start: {
     year: "2013",
     place: "Ranabima Royal College, Peradeniya",
-    highlight: "1st Place · School Entrance Examination",
+    highlight: "1st Place · Grade 6 Entrance Examination",
   }, // where the road begins
 };
 

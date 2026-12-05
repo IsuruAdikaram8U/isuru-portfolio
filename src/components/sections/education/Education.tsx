@@ -166,7 +166,7 @@ export default function Education() {
 
         <div className="ed-start">
           <span className="ed-start-dot" aria-hidden="true" />
-          <span className="ed-sign-tag">start · {educationRoad.start.year}</span>
+          <span className="ed-sign-tag">{educationRoad.start.year}</span>
           <span className="ed-start-place">{educationRoad.start.place}</span>
           {educationRoad.start.highlight && (
             <span className="ed-start-badge">
