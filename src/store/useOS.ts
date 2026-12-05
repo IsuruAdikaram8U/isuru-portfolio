@@ -16,9 +16,12 @@ type OSState = {
   setupComplete: boolean;
   /** Is the intro overlay open right now? Not saved: it opens on every page load. */
   introOpen: boolean;
+  /** Subtle December holiday mode (snow, lights, logo hat). Toggleable by visitors. */
+  festive: boolean;
 
   setMode: (mode: VisitorMode) => void;
   setTheme: (theme: Theme) => void;
+  toggleFestive: () => void;
   /** The visitor entered the site: hide the intro (mode defaults to "explorer"). */
   closeIntro: () => void;
   replayIntro: () => void;
@@ -43,12 +46,14 @@ export const useOS = create<OSState>()(
       theme: null,
       setupComplete: false,
       introOpen: true,
+      festive: true,
 
       setMode: (mode) => set({ mode }),
       setTheme: (theme) => {
         applyTheme(theme);
         set({ theme });
       },
+      toggleFestive: () => set((s) => ({ festive: !s.festive })),
       closeIntro: () =>
         set((s) => ({
           introOpen: false,

@@ -1,5 +1,6 @@
 import { profile } from "@/data/profile";
 import { FacebookIcon, GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import { HolidayFooterPill, HolidaySantaHat } from "@/components/shell/HolidaySpirit";
 
 /** Minimal footer at the bottom of the page with direct contact and social links. */
 export default function Footer() {
@@ -8,9 +9,11 @@ export default function Footer() {
       <div className="ft-in">
         <div className="ft-brand">
           <span className="ft-logo">
+            <HolidaySantaHat />
             Isuru<span>.</span>
           </span>
           <p className="ft-note">Designed &amp; built by {profile.name}</p>
+          <HolidayFooterPill />
         </div>
 
         <div className="ft-actions">

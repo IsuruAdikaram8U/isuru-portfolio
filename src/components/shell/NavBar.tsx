@@ -6,6 +6,7 @@ import { useOS } from "@/store/useOS";
 import { scrollToSection } from "@/lib/scroll";
 import { lockScroll } from "@/lib/scrollLock";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
+import { HolidaySantaHat, HolidayToggle } from "./HolidaySpirit";
 import ThemeToggle from "./ThemeToggle";
 import "./nav.css";
 
@@ -123,6 +124,7 @@ export default function NavBar() {
       <header className="nv" data-ready={!introOpen} data-scrolled={scrolled || menuOpen}>
         <div className="nv-bar">
           <a className="nv-brand" href="#home" onClick={(e) => go(e, "home")} aria-label="Isuru Adikaram, back to top">
+            <HolidaySantaHat />
             Isuru<span>.</span>
           </a>
 
@@ -148,6 +150,7 @@ export default function NavBar() {
           </nav>
 
           <div className="nv-actions">
+            <HolidayToggle />
             <ThemeToggle />
             <a className="nv-cta" href={LINKS.cv} download="Isuru_Adikaram_SE_Intern_CV.pdf">
               <span>Resume</span>
