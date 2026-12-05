@@ -1,5 +1,6 @@
 import IntroOverlay from "@/components/intro/IntroOverlay";
 import BackgroundDots from "@/components/shell/BackgroundDots";
+import DirectionalCursor from "@/components/shell/DirectionalCursor";
 import MediaGuard from "@/components/shell/MediaGuard";
 import SmoothScroll from "@/components/shell/SmoothScroll";
 import NavBar from "@/components/shell/NavBar";
@@ -19,6 +20,7 @@ export default function Page() {
     <>
       <SmoothScroll />
       <MediaGuard />
+      <DirectionalCursor />
       <BackgroundDots />
       <IntroOverlay />
       <NavBar />

@@ -1,0 +1,93 @@
+/* =========================================================
+   Custom geometric arrow cursor (prefix: dc-)
+   Desktop fine-pointer only; hidden over text inputs & on touch devices.
+   ========================================================= */
+
+@media (pointer: fine) and (hover: hover) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
+
+.dc-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  will-change: transform, opacity;
+  --dc-stroke: #f8fafc;
+  --dc-fill: rgba(9, 12, 18, 0.52);
+  --dc-shadow: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.dc-cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Light mode (only when the always-dark intro overlay is closed) */
+:root[data-theme="light"] .dc-cursor[data-surface="auto"] {
+  --dc-stroke: #0f172a;
+  --dc-fill: rgba(248, 250, 252, 0.78);
+  --dc-shadow: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.2));
+}
+
+/* Interactive hover highlight */
+.dc-cursor[data-hover="true"] {
+  --dc-stroke: var(--accent);
+  --dc-fill: color-mix(in srgb, var(--accent) 20%, transparent);
+  --dc-shadow: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+
+.dc-rot {
+  display: block;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  transform: rotate(-122deg) scale(1);
+  transition: transform 0.18s cubic-bezier(0.22, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.dc-cursor[data-hover="true"] .dc-rot {
+  transform: rotate(-122deg) scale(1.14);
+}
+
+.dc-cursor[data-pressed="true"] .dc-rot {
+  transform: rotate(-122deg) scale(0.86);
+}
+
+.dc-svg {
+  display: block;
+  overflow: visible;
+  filter: var(--dc-shadow);
+}
+
+.dc-arrow {
+  fill: var(--dc-fill);
+  stroke: var(--dc-stroke);
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
+}
+
+@media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+  .dc-cursor {
+    display: none;
+  }
+}
