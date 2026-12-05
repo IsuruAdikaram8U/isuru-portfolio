@@ -164,11 +164,19 @@ export default function Education() {
           ))}
         </ol>
 
-        <p className="ed-start">
+        <div className="ed-start">
           <span className="ed-start-dot" aria-hidden="true" />
           <span className="ed-sign-tag">start · {educationRoad.start.year}</span>
-          <span>{educationRoad.start.place}</span>
-        </p>
+          <span className="ed-start-place">{educationRoad.start.place}</span>
+          {educationRoad.start.highlight && (
+            <span className="ed-start-badge">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 1.8 9.8 5.6l4.1.5-3 2.9.8 4.1L8 11.1l-3.7 2 .8-4.1-3-2.9 4.1-.5L8 1.8Z" />
+              </svg>
+              {educationRoad.start.highlight}
+            </span>
+          )}
+        </div>
       </div>
     </section>
   );

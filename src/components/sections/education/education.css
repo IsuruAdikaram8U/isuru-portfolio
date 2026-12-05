@@ -141,8 +141,35 @@
 
 .ed-start {
   margin-top: 96px;
+  padding: 16px 24px 18px;
   border: 2px solid var(--line-2);
   color: var(--muted);
+}
+
+.ed-start-place {
+  color: var(--fg);
+}
+
+.ed-start-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent) 38%, var(--line-2));
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--fg);
+}
+
+.ed-start-badge svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: var(--accent);
 }
 
 .ed-start-dot {
@@ -793,5 +820,14 @@
 
   .ed-gpa-val {
     font-size: 11px;
+  }
+
+  .ed-start {
+    padding: 14px 16px 16px;
+  }
+
+  .ed-start-badge {
+    font-size: 12px;
+    padding: 5px 10px 5px 9px;
   }
 }

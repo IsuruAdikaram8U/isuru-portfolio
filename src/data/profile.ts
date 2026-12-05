@@ -167,7 +167,11 @@ export const stats: Stat[] = [
 /* ---------- education (a road: newest at the top) ---------- */
 export const educationRoad = {
   next: "Internship", // the sign at the top of the road
-  start: { year: "2013", place: "Ranabima Royal College, Peradeniya" }, // where the road begins
+  start: {
+    year: "2013",
+    place: "Ranabima Royal College, Peradeniya",
+    highlight: "1st Place · School Entrance Examination",
+  }, // where the road begins
 };
 
 export const education: EducationStop[] = [
