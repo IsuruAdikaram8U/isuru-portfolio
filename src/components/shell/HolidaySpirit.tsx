@@ -202,10 +202,10 @@ export default function HolidaySpirit() {
 export function HolidaySantaHat() {
   const inSeason = useHolidaySeason();
   const festive = useOS((s) => s.festive);
-  if (!inSeason || !festive) return null;
+  if (!inSeason) return null;
 
   return (
-    <svg className="hl-hat" viewBox="0 0 28 22" aria-hidden="true">
+    <svg className="hl-hat" data-show={festive} viewBox="0 0 28 22" aria-hidden="true">
       {/* Hat cone */}
       <path d="M5 16 C6.5 6.5, 14 2.5, 22.5 5.5 C20 8.5, 19.5 11.5, 21.5 16 Z" fill="#dc2626" />
       {/* Subtle shading fold */}
@@ -246,10 +246,10 @@ export function HolidayToggle() {
 export function HolidayFooterPill() {
   const inSeason = useHolidaySeason();
   const festive = useOS((s) => s.festive);
-  if (!inSeason || !festive) return null;
+  if (!inSeason) return null;
 
   return (
-    <span className="hl-merry" aria-label="Merry Christmas">
+    <span className="hl-merry" data-show={festive} aria-hidden={!festive} aria-label="Merry Christmas">
       <svg className="hl-star hl-star-l" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M8 1 9.6 6.4 15 8 9.6 9.6 8 15 6.4 9.6 1 8 6.4 6.4Z" />
       </svg>
