@@ -24,6 +24,7 @@ export default function Footer() {
             </svg>
             <span>{profile.phone}</span>
           </a>
+          <span className="ft-sep" aria-hidden="true" />
           <a className="ft-link" href={profile.links.github} target="_blank" rel="noopener" aria-label="GitHub">
             <GithubIcon />
           </a>

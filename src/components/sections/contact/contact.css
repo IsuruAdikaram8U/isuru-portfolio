@@ -783,41 +783,74 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ft-phone {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 2px solid var(--line-2);
-  background: var(--surface);
-  color: var(--fg);
+  gap: 7px;
+  padding: 5px 2px;
+  color: var(--muted);
   font-family: var(--f-mono);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
   text-decoration: none;
-  transition:
-    color 0.25s ease,
-    border-color 0.25s ease;
+  transition: color 0.25s ease;
+}
+
+.ft-phone::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s var(--ease);
 }
 
 .ft-phone svg {
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.9;
+  stroke: currentColor;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
+  opacity: 0.72;
+  transition:
+    color 0.25s ease,
+    opacity 0.25s ease,
+    transform 0.3s var(--ease);
 }
 
 .ft-phone:hover {
-  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.ft-phone:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.ft-phone:hover svg {
   color: var(--accent);
+  opacity: 1;
+  transform: rotate(-10deg) scale(1.06);
+}
+
+.ft-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--line-2);
 }
 
 .ft-replay {
@@ -843,30 +876,56 @@
 .ft-link {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--line-2);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   color: var(--muted);
   transition:
     color 0.25s ease,
-    border-color 0.25s ease;
+    background-color 0.25s ease,
+    transform 0.28s var(--ease);
 }
 
 .ft-link svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 
 .ft-link:hover {
-  color: var(--fg);
-  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  transform: translateY(-2px);
 }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1280px) {
   .ft {
     padding-right: 84px;
+  }
+}
+
+@media (max-width: 760px) {
+  .ft {
+    /* Extra bottom clearance so the fixed back-to-top button never overlaps footer actions */
+    padding: 32px 20px 84px;
+  }
+
+  .ft-in {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .ft-brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ft-actions {
+    justify-content: center;
   }
 }
 
@@ -904,16 +963,5 @@
 
   .ct-chev:nth-child(n + 8) {
     display: none;
-  }
-
-  .ft {
-    /* Extra bottom clearance so the fixed back-to-top button never overlaps footer actions */
-    padding: 28px 20px 84px;
-  }
-
-  .ft-brand {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
   }
 }
