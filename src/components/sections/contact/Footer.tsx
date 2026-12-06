@@ -13,8 +13,9 @@ export default function Footer() {
             Isuru<span>.</span>
           </span>
           <p className="ft-note">Designed &amp; built by {profile.name}</p>
-          <HolidayFooterPill />
         </div>
+
+        <HolidayFooterPill />
 
         <div className="ft-actions">
           <a className="ft-phone" href={profile.phoneHref} aria-label={`Call ${profile.phone}`}>

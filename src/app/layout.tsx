@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Sora } from "next/font/google";
+import { DM_Sans, Great_Vibes, JetBrains_Mono, Sora } from "next/font/google";
 import { profile } from "@/data/profile";
 import "./globals.css";
 
@@ -9,6 +9,7 @@ const SITE_URL = "https://isuru-adikaram.vercel.app";
 const sora = Sora({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-sora", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-dm-sans", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["700"], variable: "--font-jetbrains", display: "swap" });
+const greatVibes = Great_Vibes({ subsets: ["latin"], weight: ["400"], variable: "--font-script", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -126,7 +127,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable}`}
+      className={`${sora.variable} ${dmSans.variable} ${jetbrains.variable} ${greatVibes.variable}`}
     >
       <head>
         <link rel="preload" as="image" href="/images/isuru-portrait.webp" fetchPriority="high" />

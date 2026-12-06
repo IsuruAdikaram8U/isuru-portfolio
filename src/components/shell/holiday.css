@@ -90,20 +90,121 @@
   transform: rotate(60deg);
 }
 
-/* ---------- subtle holiday pill in Footer ---------- */
-.hl-foot-pill {
+/* ---------- creative cursive calligraphy "Merry Christmas" in Footer ---------- */
+.hl-merry {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 36%, var(--line-2));
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: var(--accent);
+  gap: 10px;
+  padding: 2px 6px;
+  user-select: none;
+}
+
+.hl-merry-text {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-script, "Great Vibes"), "Brush Script MT", "Segoe Script", cursive;
+  font-size: clamp(29px, 2.7vw, 37px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  padding: 6px 10px 6px;
+  margin: -6px 0 -2px;
+  background: linear-gradient(
+    110deg,
+    #f87171 0%,
+    #fbbf24 34%,
+    #fff7ed 50%,
+    #fbbf24 66%,
+    #f87171 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(251, 191, 36, 0.24));
+  animation: hl-merry-sheen 5.5s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .hl-merry-text {
+  background: linear-gradient(
+    110deg,
+    #b91c1c 0%,
+    #dc2626 32%,
+    #d97706 50%,
+    #dc2626 68%,
+    #b91c1c 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 6px rgba(185, 28, 28, 0.14));
+}
+
+.hl-flourish {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -2px;
+  width: 88%;
+  height: 9px;
+  color: #fbbf24;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .hl-flourish {
+  color: #d97706;
+  opacity: 0.55;
+}
+
+.hl-star {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  fill: #fbbf24;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+  animation: hl-star-twinkle 2.8s ease-in-out infinite;
+}
+
+:root[data-theme="light"] .hl-star {
+  fill: #d97706;
+  filter: drop-shadow(0 0 4px rgba(217, 119, 6, 0.35));
+}
+
+.hl-star-r {
+  width: 9px;
+  height: 9px;
+  animation-delay: -1.4s;
+}
+
+@keyframes hl-merry-sheen {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes hl-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.8) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-merry-text,
+  .hl-star {
+    animation: none;
+  }
 }
 
 @media (max-width: 760px) {

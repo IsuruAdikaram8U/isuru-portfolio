@@ -242,15 +242,26 @@ export function HolidayToggle() {
   );
 }
 
-/** Subtle seasonal greeting pill in the Footer. */
+/** Creative cursive calligraphy Merry Christmas signature in the Footer. */
 export function HolidayFooterPill() {
   const inSeason = useHolidaySeason();
   const festive = useOS((s) => s.festive);
   if (!inSeason || !festive) return null;
 
   return (
-    <span className="hl-foot-pill">
-      <span aria-hidden="true">❄</span> Merry Christmas
+    <span className="hl-merry" aria-label="Merry Christmas">
+      <svg className="hl-star hl-star-l" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1 9.6 6.4 15 8 9.6 9.6 8 15 6.4 9.6 1 8 6.4 6.4Z" />
+      </svg>
+      <span className="hl-merry-text">
+        Merry Christmas
+        <svg className="hl-flourish" viewBox="0 0 140 12" fill="none" aria-hidden="true">
+          <path d="M4 8.5C38 2.2 102 2.2 136 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </span>
+      <svg className="hl-star hl-star-r" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1 9.6 6.4 15 8 9.6 9.6 8 15 6.4 9.6 1 8 6.4 6.4Z" />
+      </svg>
     </span>
   );
 }

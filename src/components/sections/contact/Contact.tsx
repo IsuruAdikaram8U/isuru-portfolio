@@ -261,19 +261,41 @@ export default function Contact() {
             )}
 
             <div className="ct-submit-row">
-              <button type="submit" className="ct-btn" disabled={sending || sent}>
-                <span className="ct-btn-label">Send message</span>
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 8h10m0 0L9 4m4 4-4 4" />
-                </svg>
+              <button
+                type="submit"
+                className="ct-btn"
+                data-state={status}
+                disabled={sending || sent}
+              >
+                <span className="ct-btn-label">
+                  {sending ? "Sending..." : sent ? "Message sent" : "Send message"}
+                </span>
+                <span className="ct-btn-icon" aria-hidden="true">
+                  {sent ? (
+                    <svg viewBox="0 0 16 16">
+                      <path d="M3.2 8.4 6.5 11.6 12.8 4.8" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24">
+                      <path d="M22 2 11 13" />
+                      <path d="M22 2 15 22 11 13 2 9 22 2Z" />
+                    </svg>
+                  )}
+                </span>
               </button>
 
-              <div className="ct-email-box" data-highlight={status === "error"}>
+              <div className="ct-email-box" data-highlight={status === "error"} data-copied={copied}>
                 <span className="ct-email-val" ref={emailRef}>
                   {profile.email}
                 </span>
-                <button type="button" className="ct-copy" onClick={copyEmail} aria-label="Copy email address">
-                  {copied ? "Copied ✓" : "Copy"}
+                <button
+                  type="button"
+                  className="ct-copy"
+                  data-copied={copied}
+                  onClick={copyEmail}
+                  aria-label="Copy email address"
+                >
+                  <span className="ct-copy-label">{copied ? "Copied ✓" : "Copy"}</span>
                 </button>
               </div>
             </div>
