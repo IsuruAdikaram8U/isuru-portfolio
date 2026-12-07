@@ -128,7 +128,15 @@ function PhotoSlot({ c, onOpen, sizes }: { c: Competition; onOpen: Open; sizes: 
   const hasCert = c.photos.length > 1 && c.photos.some((p) => p.kind === "certificate");
 
   return (
-    <button type="button" className="aw-photo" onClick={() => onOpen(c, 0)} aria-label={`View photos from ${c.event}`}>
+    <button
+      type="button"
+      className="aw-photo"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen(c, 0);
+      }}
+      aria-label={`View photos from ${c.event}`}
+    >
       <Image src={first.src} alt={first.alt} fill sizes={sizes} unoptimized draggable={false} />
       <span className="aw-photo-zoom" aria-hidden="true">
         <svg viewBox="0 0 16 16">
@@ -175,6 +183,7 @@ function CardActions({ c, onOpen }: { c: Competition; onOpen: Open }) {
           href="#projects"
           onClick={(e) => {
             e.preventDefault();
+            e.stopPropagation();
             openProject(c.project!);
           }}
         >
@@ -185,7 +194,10 @@ function CardActions({ c, onOpen }: { c: Competition; onOpen: Open }) {
         <button
           type="button"
           className="aw-cert-btn"
-          onClick={() => onOpen(c, certIndex)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen(c, certIndex);
+          }}
           aria-label={`View certificate for ${c.event}`}
         >
           <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -200,8 +212,15 @@ function CardActions({ c, onOpen }: { c: Competition; onOpen: Open }) {
 }
 
 function ChampionCard({ c, onOpen }: { c: Competition; onOpen: Open }) {
+  const clickable = c.photos.length > 0;
   return (
-    <article className="aw-champ aw-up" style={step(0)} data-tier="gold">
+    <article
+      className="aw-champ aw-up"
+      style={step(0)}
+      data-tier="gold"
+      data-clickable={clickable || undefined}
+      onClick={clickable ? () => onOpen(c, 0) : undefined}
+    >
       <span className="aw-shine" aria-hidden="true" />
       <div className="aw-trophy" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -230,8 +249,14 @@ function ChampionCard({ c, onOpen }: { c: Competition; onOpen: Open }) {
 }
 
 function AwardCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen: Open }) {
+  const clickable = c.photos.length > 0;
   return (
-    <article className="aw-card aw-up" style={step(n)}>
+    <article
+      className="aw-card aw-up"
+      style={step(n)}
+      data-clickable={clickable || undefined}
+      onClick={clickable ? () => onOpen(c, 0) : undefined}
+    >
       <PhotoSlot c={c} onOpen={onOpen} sizes="(max-width: 760px) 90vw, 500px" />
       <div className="aw-card-top">
         <span className="aw-medal" aria-hidden="true">
@@ -256,8 +281,14 @@ function AwardCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpe
 
 function RankCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen: Open }) {
   const rank = c.result.replace(/\D/g, "");
+  const clickable = c.photos.length > 0;
   return (
-    <article className="aw-rank aw-up" style={step(n)}>
+    <article
+      className="aw-rank aw-up"
+      style={step(n)}
+      data-clickable={clickable || undefined}
+      onClick={clickable ? () => onOpen(c, 0) : undefined}
+    >
       <span className="aw-rank-n" aria-hidden="true">
         {rank ? (
           `#${rank}`
@@ -278,8 +309,16 @@ function RankCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpen
         <p className="aw-rank-cat">{c.category}</p>
       </div>
       {/* small cards have no room for a photo: a view button opens the photo/certificate instead */}
-      {c.photos.length > 0 && (
-        <button type="button" className="aw-rank-cam" onClick={() => onOpen(c)} aria-label={`View certificate from ${c.event}`}>
+      {clickable && (
+        <button
+          type="button"
+          className="aw-rank-cam"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen(c, 0);
+          }}
+          aria-label={`View certificate from ${c.event}`}
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" />
             <circle cx="12" cy="13" r="3.4" />

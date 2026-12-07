@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Isuru Adikaram · Full-Stack & Backend Software Engineering Portfolio",
   description:
-    "Official portfolio of Isuru Adikaram — 3rd-year IT undergraduate at the University of Moratuwa and Full-Stack Software Engineering Intern focused on Backend Engineering. Explore projects, hackathon wins, and certifications.",
+    "Official portfolio of Isuru Adikaram, a 3rd-year IT undergraduate at the University of Moratuwa and Full-Stack Software Engineering Intern focused on Backend Engineering. Explore projects, hackathon wins, and certifications.",
   keywords: [
     "Isuru Adikaram",
     "Isuru Adikaram Portfolio",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Isuru Adikaram — Developer Portfolio",
+        alt: "Isuru Adikaram | Developer Portfolio",
       },
     ],
   },

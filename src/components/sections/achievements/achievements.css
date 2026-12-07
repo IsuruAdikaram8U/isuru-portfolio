@@ -79,6 +79,12 @@
   transition: border-color 0.3s ease;
 }
 
+.aw-champ[data-clickable="true"],
+.aw-card[data-clickable="true"],
+.aw-rank[data-clickable="true"] {
+  cursor: pointer;
+}
+
 .aw-champ:hover {
   border-color: color-mix(in srgb, var(--accent) 48%, var(--line-2));
 }
@@ -165,7 +171,9 @@
   transition: transform 0.6s var(--ease);
 }
 
-.aw-photo:hover img {
+.aw-photo:hover img,
+.aw-champ[data-clickable="true"]:hover .aw-photo img,
+.aw-card[data-clickable="true"]:hover .aw-photo img {
   transform: scale(1.04);
 }
 
@@ -464,6 +472,19 @@
   border-radius: 18px;
   border: 3px solid var(--line-2);
   background: var(--surface);
+  transition:
+    border-color 0.3s ease,
+    translate 0.3s var(--ease);
+}
+
+.aw-rank[data-clickable="true"]:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line-2));
+  translate: 0 -2px;
+}
+
+.aw-rank[data-clickable="true"]:hover .aw-rank-cam {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .aw-rank-n {

@@ -60,7 +60,7 @@ export async function POST(request: Request) {
   const to = process.env.CONTACT_TO_EMAIL;
   if (!apiKey || !to) {
     return Response.json(
-      { ok: false, error: "Direct inbox isn't configured yet — please email me directly below." },
+      { ok: false, error: "Direct inbox isn't configured yet. Please email me directly below." },
       { status: 503 },
     );
   }

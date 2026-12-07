@@ -27,9 +27,26 @@ type PinchState = {
 const IDENTITY: Transform = { scale: 1, x: 0, y: 0 };
 
 /**
+ * Distinguishes discrete physical mouse wheel ticks from continuous two-finger touchpad panning.
+ * - Firefox mouse wheels use deltaMode !== 0 (lines/pages).
+ * - Chromium on Windows emits deltaX === 0 and deltaY as multiples of 100/3 (33.33px per OS scroll line) or 120.
+ * - Precision touchpads emit smooth pixel streams with varying deltas and/or non-zero deltaX.
+ */
+function isMouseWheelEvent(e: WheelEvent): boolean {
+  if (e.deltaMode !== 0) return true;
+  if (e.deltaX !== 0) return false;
+  const ay = Math.abs(e.deltaY);
+  if (ay < 30) return false;
+  const modThird = Math.abs((ay * 3) % 100);
+  const isChromeWinNotch = modThird < 0.1 || Math.abs(modThird - 100) < 0.1;
+  const isClassicNotch = ay % 120 === 0 || ay % 100 === 0;
+  return isChromeWinNotch || isClassicNotch;
+}
+
+/**
  * Cursor-anchored zoom & free-pan engine for image modals.
- * - Mouse wheel & touchpad vertical scroll zoom in/out anchored at the cursor.
- * - Trackpad pinch-to-zoom (ctrl+wheel) zooms smoothly at the cursor.
+ * - Mouse scroll wheel & trackpad pinch (ctrl+wheel) zoom in/out anchored at the cursor.
+ * - Touchpad two-finger slide pans freely across the zoomed image in all directions.
  * - Double-click zooms into the clicked spot (or resets to 1x).
  * - Click-and-drag (mouse/touchpad) & single-finger touch pan freely when zoomed.
  * - Two-finger touchscreen pinch zooms & pans around the finger midpoint.
@@ -39,6 +56,7 @@ export function useImageZoom() {
   const tfRef = useRef<Transform>(IDENTITY);
   const dragRef = useRef<DragState | null>(null);
   const pinchRef = useRef<PinchState | null>(null);
+  const wheelModeRef = useRef<{ mode: "pan" | "zoom"; ts: number }>({ mode: "zoom", ts: 0 });
 
   const [tf, setTf] = useState<Transform>(IDENTITY);
   const [dragging, setDragging] = useState(false);
@@ -109,7 +127,10 @@ export function useImageZoom() {
     [commit],
   );
 
-  // Native non-passive wheel listener: handles mouse wheel, touchpad scroll, & trackpad pinch
+  // Native non-passive wheel listener:
+  // - Trackpad pinch (ctrlKey) -> cursor-anchored zoom
+  // - Mouse wheel -> cursor-anchored zoom
+  // - Touchpad two-finger slide -> free 2D pan when zoomed
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -118,25 +139,51 @@ export function useImageZoom() {
       e.preventDefault();
       e.stopPropagation();
 
-      let factor: number;
+      const now = performance.now();
+
+      // 1. Trackpad pinch-to-zoom (or Ctrl + wheel): always zoom at cursor
       if (e.ctrlKey) {
-        // Trackpad pinch-to-zoom (Windows Precision Touchpad / macOS trackpad)
-        factor = Math.exp(-e.deltaY * 0.012);
-      } else {
-        // Mouse wheel or two-finger touchpad scroll up/down
-        let dy = e.deltaY;
-        if (e.deltaMode === 1) dy *= 28;
-        else if (e.deltaMode === 2) dy *= 320;
-        factor = Math.exp(-dy * 0.0028);
+        wheelModeRef.current = { mode: "zoom", ts: now };
+        const factor = Math.max(0.7, Math.min(1.45, Math.exp(-e.deltaY * 0.012)));
+        zoomAt(tfRef.current.scale * factor, e.clientX, e.clientY, false);
+        return;
       }
 
-      factor = Math.max(0.7, Math.min(1.45, factor));
+      // 2. Determine whether this wheel stream is a touchpad 2-finger pan or a mouse wheel
+      const withinGesture = now - wheelModeRef.current.ts < 180;
+      let mode: "pan" | "zoom";
+
+      if (e.deltaX !== 0) {
+        // Horizontal delta always indicates touchpad 2-finger panning
+        mode = "pan";
+      } else if (withinGesture) {
+        // Keep the active gesture locked so momentum frames don't flip mid-flick
+        mode = wheelModeRef.current.mode;
+      } else {
+        mode = isMouseWheelEvent(e) ? "zoom" : "pan";
+      }
+
+      wheelModeRef.current = { mode, ts: now };
+
+      if (mode === "pan") {
+        const cur = tfRef.current;
+        if (cur.scale > 1.01) {
+          commit(clampTransform(cur.scale, cur.x - e.deltaX, cur.y - e.deltaY), false);
+        }
+        return;
+      }
+
+      // 3. Mouse wheel zoom anchored at cursor
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 28;
+      else if (e.deltaMode === 2) dy *= 320;
+      const factor = Math.max(0.7, Math.min(1.45, Math.exp(-dy * 0.0028)));
       zoomAt(tfRef.current.scale * factor, e.clientX, e.clientY, false);
     };
 
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
-  }, [zoomAt]);
+  }, [clampTransform, commit, zoomAt]);
 
   const onDoubleClick = useCallback(
     (e: React.MouseEvent) => {
