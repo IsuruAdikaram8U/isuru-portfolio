@@ -577,16 +577,19 @@
 }
 
 .ce-modal-zoom {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: 100%;
   height: 100%;
-  transform-origin: center center;
   transition: none;
-  will-change: transform;
 }
 
 .ce-modal-zoom[data-smooth="true"] {
-  transition: transform 0.22s var(--ease);
+  transition:
+    width 0.2s var(--ease),
+    height 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .ce-modal-stage[data-dir="1"] {

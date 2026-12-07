@@ -86,7 +86,9 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
             className="lb-zoom"
             data-smooth={smooth}
             style={{
-              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+              width: `${zoom * 100}%`,
+              height: `${zoom * 100}%`,
+              transform: `translate3d(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px), 0)`,
             }}
           >
             <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" unoptimized draggable={false} />

@@ -924,7 +924,7 @@ export const competitions: Competition[] = [
     photos: [
       { src: "/images/competitions/codesplash-26.jpg", alt: "CodeSplash'26 University Phase Champions winning moment on stage" },
       {
-        src: "/images/competitions/codesplash-26-certificate.jpg",
+        src: "/images/competitions/codesplash-26-cert.jpg",
         alt: "CodeSplash'26 Hackathon Phase Champions Certificate of Achievement (Team Byte Knights)",
         kind: "certificate",
       },
@@ -941,7 +941,7 @@ export const competitions: Competition[] = [
     photos: [
       { src: "/images/competitions/jpuraxtreme-3.jpg", alt: "J'PuraXtreme 3.0 Award Ceremony certificate presentation" },
       {
-        src: "/images/competitions/jpuraxtreme-3-certificate.jpg",
+        src: "/images/competitions/jpuraxtreme-3-cert.jpg",
         alt: "J'PuraXtreme 3.0 Finalist Certificate of Excellence (Team Fourth X Born)",
         kind: "certificate",
       },
