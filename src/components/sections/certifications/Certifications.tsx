@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { certifications, type Certification, type CertificationCategory } from "@/data/profile";
 import { useInView } from "@/hooks/useInView";
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, useImageZoom } from "@/hooks/useImageZoom";
 import { useModalBack } from "@/hooks/useModalBack";
 import { useSwipe } from "@/hooks/useSwipe";
 import { lockScroll } from "@/lib/scrollLock";
@@ -236,14 +237,6 @@ function CertCard({
  * - Preloads adjacent certificates so Previous / Next transitions are instant & smooth.
  * - No download / open-file controls; disables right-click and image drag.
  */
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 3;
-const ZOOM_STEP = 0.5;
-
-function clampZoom(z: number) {
-  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(z * 100) / 100));
-}
-
 function CertificateModal({
   items,
   index,
@@ -260,61 +253,27 @@ function CertificateModal({
   onNext: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
-  const pinchRef = useRef<{ dist: number; startZoom: number } | null>(null);
-
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
+  const { containerRef, zoom, pan, isZoomed, dragging, smooth, stepZoom, resetZoom, handlers } = useImageZoom();
 
   const cert = items[index];
   const total = items.length;
 
   useModalBack(onClose);
 
-  const clampPan = useCallback((nx: number, ny: number, z: number) => {
-    if (z <= 1) return { x: 0, y: 0 };
-    const el = bodyRef.current;
-    if (!el) return { x: nx, y: ny };
-    const maxX = (el.clientWidth * (z - 1)) / 2;
-    const maxY = (el.clientHeight * (z - 1)) / 2;
-    return {
-      x: Math.max(-maxX, Math.min(maxX, nx)),
-      y: Math.max(-maxY, Math.min(maxY, ny)),
-    };
-  }, []);
-
-  const applyZoom = useCallback(
-    (next: number | ((prev: number) => number)) => {
-      setZoom((prev) => {
-        const target = clampZoom(typeof next === "function" ? next(prev) : next);
-        setPan((p) => clampPan(p.x, p.y, target));
-        return target;
-      });
-    },
-    [clampPan],
-  );
-
-  const resetZoom = useCallback(() => {
-    setZoom(1);
-    setPan({ x: 0, y: 0 });
-  }, []);
-
   const handlePrev = useCallback(() => {
-    resetZoom();
+    resetZoom(false);
     onPrev();
   }, [onPrev, resetZoom]);
 
   const handleNext = useCallback(() => {
-    resetZoom();
+    resetZoom(false);
     onNext();
   }, [onNext, resetZoom]);
 
   const modalSwipe = useSwipe({
-    onSwipeLeft: zoom === 1 && total > 1 ? handleNext : undefined,
-    onSwipeRight: zoom === 1 && total > 1 ? handlePrev : undefined,
-    onSwipeDown: zoom === 1 ? onClose : undefined,
+    onSwipeLeft: !isZoomed && total > 1 ? handleNext : undefined,
+    onSwipeRight: !isZoomed && total > 1 ? handlePrev : undefined,
+    onSwipeDown: !isZoomed ? onClose : undefined,
   });
 
   // Preload neighbouring certificates for instant, flicker-free switching
@@ -337,9 +296,9 @@ function CertificateModal({
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight" && total > 1) handleNext();
       else if (e.key === "ArrowLeft" && total > 1) handlePrev();
-      else if (e.key === "+" || e.key === "=") applyZoom((z) => z + ZOOM_STEP);
-      else if (e.key === "-" || e.key === "_") applyZoom((z) => z - ZOOM_STEP);
-      else if (e.key === "0") resetZoom();
+      else if (e.key === "+" || e.key === "=") stepZoom(ZOOM_STEP);
+      else if (e.key === "-" || e.key === "_") stepZoom(-ZOOM_STEP);
+      else if (e.key === "0") resetZoom(true);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -347,82 +306,7 @@ function CertificateModal({
       window.removeEventListener("keydown", onKey);
       opener?.focus({ preventScroll: true });
     };
-  }, [onClose, handleNext, handlePrev, total, applyZoom, resetZoom]);
-
-  const onWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    const delta = e.deltaY < 0 ? 0.25 : -0.25;
-    applyZoom((z) => z + delta);
-  };
-
-  const onDoubleClick = () => {
-    if (zoom > 1) resetZoom();
-    else applyZoom(2);
-  };
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (zoom <= 1 || e.pointerType === "touch") return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y };
-    setDragging(true);
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    const d = dragRef.current;
-    if (!d) return;
-    setPan(clampPan(d.origX + (e.clientX - d.startX), d.origY + (e.clientY - d.startY), zoom));
-  };
-
-  const onPointerUp = () => {
-    if (!dragRef.current) return;
-    dragRef.current = null;
-    setDragging(false);
-  };
-
-  // Touch pinch-to-zoom & single-finger pan when zoomed
-  const onTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchRef.current = { dist: Math.hypot(dx, dy), startZoom: zoom };
-      dragRef.current = null;
-    } else if (e.touches.length === 1 && zoom > 1) {
-      dragRef.current = {
-        startX: e.touches[0].clientX,
-        startY: e.touches[0].clientY,
-        origX: pan.x,
-        origY: pan.y,
-      };
-      setDragging(true);
-    }
-  };
-
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length === 2 && pinchRef.current) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.hypot(dx, dy);
-      const ratio = dist / Math.max(1, pinchRef.current.dist);
-      applyZoom(pinchRef.current.startZoom * ratio);
-    } else if (e.touches.length === 1 && dragRef.current && zoom > 1) {
-      const d = dragRef.current;
-      setPan(
-        clampPan(
-          d.origX + (e.touches[0].clientX - d.startX),
-          d.origY + (e.touches[0].clientY - d.startY),
-          zoom,
-        ),
-      );
-    }
-  };
-
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (e.touches.length < 2) pinchRef.current = null;
-    if (e.touches.length === 0) {
-      dragRef.current = null;
-      setDragging(false);
-    }
-  };
+  }, [onClose, handleNext, handlePrev, total, stepZoom, resetZoom]);
 
   const blockContext = (e: React.MouseEvent) => e.preventDefault();
 
@@ -451,7 +335,7 @@ function CertificateModal({
               <button
                 type="button"
                 className="ce-zoom-btn"
-                onClick={() => applyZoom((z) => z - ZOOM_STEP)}
+                onClick={() => stepZoom(-ZOOM_STEP)}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out"
                 title="Zoom out (-)"
@@ -463,8 +347,8 @@ function CertificateModal({
               <button
                 type="button"
                 className="ce-zoom-pct"
-                onClick={resetZoom}
-                disabled={zoom === 1}
+                onClick={() => resetZoom(true)}
+                disabled={!isZoomed}
                 aria-label="Reset zoom to 100%"
                 title="Reset zoom (0)"
               >
@@ -473,7 +357,7 @@ function CertificateModal({
               <button
                 type="button"
                 className="ce-zoom-btn"
-                onClick={() => applyZoom((z) => z + ZOOM_STEP)}
+                onClick={() => stepZoom(ZOOM_STEP)}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in"
                 title="Zoom in (+)"
@@ -499,25 +383,17 @@ function CertificateModal({
         </div>
 
         <div
-          ref={bodyRef}
+          ref={containerRef}
           className="ce-modal-body"
-          data-zoomed={zoom > 1}
+          data-zoomed={isZoomed}
           data-dragging={dragging}
           onContextMenu={blockContext}
-          onWheel={onWheel}
-          onDoubleClick={onDoubleClick}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
+          {...handlers}
         >
           <div key={cert.id} className="ce-modal-stage" data-dir={dir}>
             <div
               className="ce-modal-zoom"
-              data-dragging={dragging}
+              data-smooth={smooth}
               style={{
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
               }}

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { Photo } from "@/data/profile";
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEP, useImageZoom } from "@/hooks/useImageZoom";
 import { useModalBack } from "@/hooks/useModalBack";
 import { useSwipe } from "@/hooks/useSwipe";
 import { lockScroll } from "@/lib/scrollLock";
@@ -12,21 +13,32 @@ import "./ui.css";
 type Props = { photos: Photo[]; start?: number; label: string; onClose: () => void };
 
 /**
- * A full-screen photo viewer. Esc or a click outside the photo closes it;
- * ‹ / › and the ← → keys move between photos when there's more than one.
+ * Full-screen photo viewer with cursor-anchored wheel/touchpad/pinch zoom and free pan.
+ * Esc or a click outside closes it; ‹ / › and ← → move between photos when there's more than one.
  */
 export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
   const [i, setI] = useState(start);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const { containerRef, zoom, pan, isZoomed, dragging, smooth, stepZoom, resetZoom, handlers } = useImageZoom();
   const many = photos.length > 1;
   const photo = photos[i];
 
   useModalBack(onClose);
 
+  const goPrev = useCallback(() => {
+    resetZoom(false);
+    setI((n) => (n - 1 + photos.length) % photos.length);
+  }, [photos.length, resetZoom]);
+
+  const goNext = useCallback(() => {
+    resetZoom(false);
+    setI((n) => (n + 1) % photos.length);
+  }, [photos.length, resetZoom]);
+
   const swipe = useSwipe({
-    onSwipeLeft: many ? () => setI((n) => (n + 1) % photos.length) : undefined,
-    onSwipeRight: many ? () => setI((n) => (n - 1 + photos.length) % photos.length) : undefined,
-    onSwipeDown: onClose,
+    onSwipeLeft: !isZoomed && many ? goNext : undefined,
+    onSwipeRight: !isZoomed && many ? goPrev : undefined,
+    onSwipeDown: !isZoomed ? onClose : undefined,
   });
 
   useEffect(() => {
@@ -36,8 +48,11 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") setI((n) => (n + 1) % photos.length);
-      else if (e.key === "ArrowLeft") setI((n) => (n - 1 + photos.length) % photos.length);
+      else if (e.key === "ArrowRight" && many) goNext();
+      else if (e.key === "ArrowLeft" && many) goPrev();
+      else if (e.key === "+" || e.key === "=") stepZoom(ZOOM_STEP);
+      else if (e.key === "-" || e.key === "_") stepZoom(-ZOOM_STEP);
+      else if (e.key === "0") resetZoom(true);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -45,7 +60,7 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
       window.removeEventListener("keydown", onKey);
       opener?.focus({ preventScroll: true }); // give focus back without nudging scroll
     };
-  }, [onClose, photos.length]);
+  }, [onClose, many, goNext, goPrev, stepZoom, resetZoom]);
 
   if (!photo || typeof document === "undefined") return null;
 
@@ -60,8 +75,22 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
       onContextMenu={(e) => e.preventDefault()}
     >
       <figure className="lb-figure" onClick={(e) => e.stopPropagation()} {...swipe}>
-        <div className="lb-frame">
-          <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" unoptimized draggable={false} />
+        <div
+          ref={containerRef}
+          className="lb-frame"
+          data-zoomed={isZoomed}
+          data-dragging={dragging}
+          {...handlers}
+        >
+          <div
+            className="lb-zoom"
+            data-smooth={smooth}
+            style={{
+              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+            }}
+          >
+            <Image key={photo.src} src={photo.src} alt={photo.alt} fill sizes="92vw" unoptimized draggable={false} />
+          </div>
         </div>
         <figcaption className="lb-caption">
           <span>{photo.alt}</span>
@@ -73,11 +102,50 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
         </figcaption>
       </figure>
 
-      <button ref={closeRef} type="button" className="lb-btn lb-close" onClick={onClose} aria-label="Close">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="m4 4 8 8M12 4l-8 8" />
-        </svg>
-      </button>
+      <div className="lb-top-tools" onClick={(e) => e.stopPropagation()}>
+        <div className="lb-zoom-group" role="group" aria-label="Zoom controls">
+          <button
+            type="button"
+            className="lb-zoom-btn"
+            onClick={() => stepZoom(-ZOOM_STEP)}
+            disabled={zoom <= MIN_ZOOM}
+            aria-label="Zoom out"
+            title="Zoom out (-)"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3.5 8h9" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="lb-zoom-pct"
+            onClick={() => resetZoom(true)}
+            disabled={!isZoomed}
+            aria-label="Reset zoom to 100%"
+            title="Reset zoom (0)"
+          >
+            {Math.round(zoom * 100)}%
+          </button>
+          <button
+            type="button"
+            className="lb-zoom-btn"
+            onClick={() => stepZoom(ZOOM_STEP)}
+            disabled={zoom >= MAX_ZOOM}
+            aria-label="Zoom in"
+            title="Zoom in (+)"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3.5v9M3.5 8h9" />
+            </svg>
+          </button>
+        </div>
+
+        <button ref={closeRef} type="button" className="lb-btn lb-close" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 4 8 8M12 4l-8 8" />
+          </svg>
+        </button>
+      </div>
 
       {many && (
         <>
@@ -87,7 +155,7 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
             aria-label="Previous photo"
             onClick={(e) => {
               e.stopPropagation();
-              setI((n) => (n - 1 + photos.length) % photos.length);
+              goPrev();
             }}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -100,7 +168,7 @@ export default function Lightbox({ photos, start = 0, label, onClose }: Props) {
             aria-label="Next photo"
             onClick={(e) => {
               e.stopPropagation();
-              setI((n) => (n + 1) % photos.length);
+              goNext();
             }}
           >
             <svg viewBox="0 0 16 16" aria-hidden="true">

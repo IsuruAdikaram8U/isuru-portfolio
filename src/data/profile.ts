@@ -91,7 +91,7 @@ export type SkillGroup = {
   items: SkillItem[];
 };
 
-export type Photo = { src: string; alt: string };
+export type Photo = { src: string; alt: string; kind?: "certificate" };
 
 export type Competition = {
   id: string;
@@ -921,7 +921,14 @@ export const competitions: Competition[] = [
     category: "Hackathon & Web Development",
     year: 2026,
     project: "trustlens-lk",
-    photos: [{ src: "/images/competitions/codesplash-26.jpg", alt: "CodeSplash'26 University Phase Champions winning moment on stage" }],
+    photos: [
+      { src: "/images/competitions/codesplash-26.jpg", alt: "CodeSplash'26 University Phase Champions winning moment on stage" },
+      {
+        src: "/images/competitions/codesplash-26-certificate.jpg",
+        alt: "CodeSplash'26 Hackathon Phase Champions Certificate of Achievement — Team Byte Knights",
+        kind: "certificate",
+      },
+    ],
   },
   {
     id: "jpura",
@@ -931,7 +938,14 @@ export const competitions: Competition[] = [
     organiser: "IEEE Computer Society SBC, University of Sri Jayewardenepura",
     category: "Inter-University Coding Competition",
     year: 2026,
-    photos: [{ src: "/images/competitions/jpuraxtreme-3.jpg", alt: "J'PuraXtreme 3.0 Award Ceremony certificate presentation" }],
+    photos: [
+      { src: "/images/competitions/jpuraxtreme-3.jpg", alt: "J'PuraXtreme 3.0 Award Ceremony certificate presentation" },
+      {
+        src: "/images/competitions/jpuraxtreme-3-certificate.jpg",
+        alt: "J'PuraXtreme 3.0 Finalist Certificate of Excellence — Team Fourth X Born",
+        kind: "certificate",
+      },
+    ],
   },
   {
     id: "coderally",

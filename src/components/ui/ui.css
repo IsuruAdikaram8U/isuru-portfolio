@@ -124,11 +124,41 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.lb-frame[data-zoomed="true"] {
+  cursor: grab;
+}
+
+.lb-frame[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.lb-zoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: none;
+  will-change: transform;
+}
+
+.lb-zoom[data-smooth="true"] {
+  transition: transform 0.22s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
 .lb-frame img {
   object-fit: contain;
   border-radius: 14px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .lb-caption {
@@ -173,10 +203,86 @@
   stroke-linejoin: round;
 }
 
-.lb-close {
+.lb-top-tools {
+  position: absolute;
   top: max(16px, env(safe-area-inset-top));
   right: max(16px, env(safe-area-inset-right));
   z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+}
+
+.lb-zoom-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.lb-zoom-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.lb-zoom-btn:hover:not(:disabled) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.lb-zoom-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.lb-zoom-pct {
+  min-width: 46px;
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.lb-zoom-pct:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.lb-zoom-pct:disabled {
+  cursor: default;
+}
+
+.lb-close {
+  position: static;
 }
 
 .lb-prev,

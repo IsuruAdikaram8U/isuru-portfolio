@@ -9,7 +9,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import Lightbox from "@/components/ui/Lightbox";
 import "./achievements.css";
 
-type Open = (c: Competition) => void;
+type Open = (c: Competition, start?: number) => void;
 
 type Tier = "gold" | "silver" | "bronze" | "steel";
 
@@ -44,7 +44,8 @@ function openProject(id: string) {
 export default function Achievements() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, 0.15);
-  const [viewing, setViewing] = useState<Competition | null>(null); // whose photos are open
+  const [viewing, setViewing] = useState<{ c: Competition; start: number } | null>(null); // whose photos are open
+  const open = useCallback((c: Competition, start = 0) => setViewing({ c, start }), []);
   const close = useCallback(() => setViewing(null), []);
 
   return (
@@ -57,27 +58,27 @@ export default function Achievements() {
 
       <div className="aw-podium" ref={ref} data-in={inView}>
         {champions.map((c) => (
-          <ChampionCard key={c.id} c={c} onOpen={setViewing} />
+          <ChampionCard key={c.id} c={c} onOpen={open} />
         ))}
 
         <TierLabel text="finals" step={1} />
         <div className="aw-row" data-tier="silver" data-count={finals.length}>
           {finals.map((c, i) => (
-            <AwardCard key={c.id} c={c} step={2 + i * 0.5} onOpen={setViewing} />
+            <AwardCard key={c.id} c={c} step={2 + i * 0.5} onOpen={open} />
           ))}
         </div>
 
         <TierLabel text="semi-finals" step={3} />
         <div className="aw-row" data-tier="bronze" data-count={semis.length}>
           {semis.map((c, i) => (
-            <AwardCard key={c.id} c={c} step={4 + i * 0.5} onOpen={setViewing} />
+            <AwardCard key={c.id} c={c} step={4 + i * 0.5} onOpen={open} />
           ))}
         </div>
 
         <TierLabel text="top placings" step={5} />
         <div className="aw-row aw-row-small" data-tier="steel" data-count={ranked.length}>
           {ranked.map((c, i) => (
-            <RankCard key={c.id} c={c} step={6 + i * 0.5} onOpen={setViewing} />
+            <RankCard key={c.id} c={c} step={6 + i * 0.5} onOpen={open} />
           ))}
         </div>
 
@@ -86,14 +87,21 @@ export default function Achievements() {
             <TierLabel text="participation" step={7} />
             <div className="aw-row aw-row-small" data-tier="steel" data-count={participated.length}>
               {participated.map((c, i) => (
-                <RankCard key={c.id} c={c} step={8 + i * 0.5} onOpen={setViewing} />
+                <RankCard key={c.id} c={c} step={8 + i * 0.5} onOpen={open} />
               ))}
             </div>
           </>
         )}
       </div>
 
-      {viewing && <Lightbox photos={viewing.photos} label={`Photos from ${viewing.event}`} onClose={close} />}
+      {viewing && (
+        <Lightbox
+          photos={viewing.c.photos}
+          start={viewing.start}
+          label={`Photos from ${viewing.c.event}`}
+          onClose={close}
+        />
+      )}
     </section>
   );
 }
@@ -117,14 +125,16 @@ function PhotoSlot({ c, onOpen, sizes }: { c: Competition; onOpen: Open; sizes: 
     );
   }
 
+  const hasCert = c.photos.length > 1 && c.photos.some((p) => p.kind === "certificate");
+
   return (
-    <button type="button" className="aw-photo" onClick={() => onOpen(c)} aria-label={`View photos from ${c.event}`}>
+    <button type="button" className="aw-photo" onClick={() => onOpen(c, 0)} aria-label={`View photos from ${c.event}`}>
       <Image src={first.src} alt={first.alt} fill sizes={sizes} unoptimized draggable={false} />
       <span className="aw-photo-zoom" aria-hidden="true">
         <svg viewBox="0 0 16 16">
           <path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" />
         </svg>
-        {c.photos.length > 1 ? `${c.photos.length} photos` : "view"}
+        {hasCert ? "photo & cert" : c.photos.length > 1 ? `${c.photos.length} photos` : "view"}
       </span>
     </button>
   );
@@ -153,6 +163,42 @@ function LeadBadge() {
   );
 }
 
+function CardActions({ c, onOpen }: { c: Competition; onOpen: Open }) {
+  const certIndex = c.photos.findIndex((p) => p.kind === "certificate");
+  if (!c.project && certIndex < 0) return null;
+
+  return (
+    <div className="aw-actions">
+      {c.project && (
+        <a
+          className="aw-project"
+          href="#projects"
+          onClick={(e) => {
+            e.preventDefault();
+            openProject(c.project!);
+          }}
+        >
+          Built {projectName.get(c.project) ?? c.project} →
+        </a>
+      )}
+      {certIndex >= 0 && (
+        <button
+          type="button"
+          className="aw-cert-btn"
+          onClick={() => onOpen(c, certIndex)}
+          aria-label={`View certificate for ${c.event}`}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="6" r="3.6" />
+            <path d="M5.8 9.2 4.8 14l3.2-1.5L11.2 14l-1-4.8" />
+          </svg>
+          View certificate
+        </button>
+      )}
+    </div>
+  );
+}
+
 function ChampionCard({ c, onOpen }: { c: Competition; onOpen: Open }) {
   return (
     <article className="aw-champ aw-up" style={step(0)} data-tier="gold">
@@ -174,18 +220,7 @@ function ChampionCard({ c, onOpen }: { c: Competition; onOpen: Open }) {
         <p className="aw-foot">
           {c.category} · {c.year}
         </p>
-        {c.project && (
-          <a
-            className="aw-project"
-            href="#projects"
-            onClick={(e) => {
-              e.preventDefault();
-              openProject(c.project!);
-            }}
-          >
-            Built {projectName.get(c.project) ?? c.project} →
-          </a>
-        )}
+        <CardActions c={c} onOpen={onOpen} />
       </div>
       <div className="aw-champ-photo">
         <PhotoSlot c={c} onOpen={onOpen} sizes="(max-width: 760px) 90vw, 340px" />
@@ -214,18 +249,7 @@ function AwardCard({ c, step: n, onOpen }: { c: Competition; step: number; onOpe
       <p className="aw-foot">
         {c.category} · {c.year}
       </p>
-      {c.project && (
-        <a
-          className="aw-project"
-          href="#projects"
-          onClick={(e) => {
-            e.preventDefault();
-            openProject(c.project!);
-          }}
-        >
-          Built {projectName.get(c.project) ?? c.project} →
-        </a>
-      )}
+      <CardActions c={c} onOpen={onOpen} />
     </article>
   );
 }
