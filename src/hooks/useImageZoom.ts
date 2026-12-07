@@ -27,20 +27,16 @@ type PinchState = {
 const IDENTITY: Transform = { scale: 1, x: 0, y: 0 };
 
 /**
- * Distinguishes discrete physical mouse wheel ticks from continuous two-finger touchpad panning.
+ * Distinguishes discrete physical mouse wheel ticks from continuous two-finger touchpad panning,
+ * independent of browser page zoom (e.g. 80%, 90%, 100%, 110%, 125%) where Chrome scales deltaY.
  * - Firefox mouse wheels use deltaMode !== 0 (lines/pages).
- * - Chromium on Windows emits deltaX === 0 and deltaY as multiples of 100/3 (33.33px per OS scroll line) or 120.
- * - Precision touchpads emit smooth pixel streams with varying deltas and/or non-zero deltaX.
+ * - Mouse wheels always emit deltaX === 0 with a large single-tick vertical jump (>= 42px).
+ * - Precision touchpads emit smooth streams starting with small deltas (< 42px) and/or non-zero deltaX.
  */
 function isMouseWheelEvent(e: WheelEvent): boolean {
   if (e.deltaMode !== 0) return true;
   if (e.deltaX !== 0) return false;
-  const ay = Math.abs(e.deltaY);
-  if (ay < 30) return false;
-  const modThird = Math.abs((ay * 3) % 100);
-  const isChromeWinNotch = modThird < 0.1 || Math.abs(modThird - 100) < 0.1;
-  const isClassicNotch = ay % 120 === 0 || ay % 100 === 0;
-  return isChromeWinNotch || isClassicNotch;
+  return Math.abs(e.deltaY) >= 42;
 }
 
 /**
@@ -150,6 +146,7 @@ export function useImageZoom() {
       }
 
       // 2. Determine whether this wheel stream is a touchpad 2-finger pan or a mouse wheel
+      const cur = tfRef.current;
       const withinGesture = now - wheelModeRef.current.ts < 180;
       let mode: "pan" | "zoom";
 
@@ -159,6 +156,9 @@ export function useImageZoom() {
       } else if (withinGesture) {
         // Keep the active gesture locked so momentum frames don't flip mid-flick
         mode = wheelModeRef.current.mode;
+      } else if (cur.scale <= 1.01) {
+        // At 1x there is nothing to pan: vertical wheel scroll always zooms in/out cleanly
+        mode = "zoom";
       } else {
         mode = isMouseWheelEvent(e) ? "zoom" : "pan";
       }
@@ -166,7 +166,6 @@ export function useImageZoom() {
       wheelModeRef.current = { mode, ts: now };
 
       if (mode === "pan") {
-        const cur = tfRef.current;
         if (cur.scale > 1.01) {
           commit(clampTransform(cur.scale, cur.x - e.deltaX, cur.y - e.deltaY), false);
         }
