@@ -446,6 +446,81 @@
   color: var(--muted);
 }
 
+.ce-modal-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ce-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+}
+
+.ce-zoom-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.ce-zoom-btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ce-zoom-btn:hover:not(:disabled) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.ce-zoom-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.ce-zoom-pct {
+  min-width: 44px;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ce-zoom-pct:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.ce-zoom-pct:disabled {
+  cursor: default;
+}
+
 .ce-modal-close {
   flex: none;
   display: grid;
@@ -482,6 +557,15 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: none;
+}
+
+.ce-modal-body[data-zoomed="true"] {
+  cursor: grab;
+}
+
+.ce-modal-body[data-dragging="true"] {
+  cursor: grabbing;
 }
 
 .ce-modal-stage {
@@ -489,6 +573,19 @@
   width: 100%;
   height: 100%;
   animation: ce-slide-in 0.34s var(--ease) both;
+}
+
+.ce-modal-zoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.22s var(--ease);
+  will-change: transform;
+}
+
+.ce-modal-zoom[data-dragging="true"] {
+  transition: none;
 }
 
 .ce-modal-stage[data-dir="1"] {
@@ -613,5 +710,23 @@
 
   .ce-modal-head {
     padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .ce-modal-tools {
+    gap: 6px;
+  }
+
+  .ce-zoom-group {
+    height: 34px;
+  }
+
+  .ce-zoom-btn {
+    width: 26px;
+  }
+
+  .ce-zoom-pct {
+    min-width: 38px;
+    font-size: 10.5px;
   }
 }

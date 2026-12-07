@@ -13,7 +13,13 @@ import "./certifications.css";
 
 type Filter = "All" | CertificationCategory;
 
-const FILTERS: Filter[] = ["All", "Cloud & Security", "Networking", "Web & Programming"];
+const FILTERS: Filter[] = [
+  "All",
+  "Cloud & Security",
+  "Networking",
+  "Web & Programming",
+  "Non-Technical & Recognition",
+];
 
 /**
  * Certifications: horizontal scrollable shelf of framed certificate cards.
@@ -87,7 +93,7 @@ export default function Certifications() {
       <SectionHeader
         id="certifications"
         title="Certifications"
-        sub={`${certifications.length} completed courses and credentials across cloud, networking, security, and web development. Click any card to view the certificate.`}
+        sub={`${certifications.length} credentials across cloud, networking, security, web development, and university recognition. Click any card to view the certificate.`}
       />
 
       <div ref={wrapRef} className="ce-wrap" data-in={inView}>
@@ -230,6 +236,14 @@ function CertCard({
  * - Preloads adjacent certificates so Previous / Next transitions are instant & smooth.
  * - No download / open-file controls; disables right-click and image drag.
  */
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+const ZOOM_STEP = 0.5;
+
+function clampZoom(z: number) {
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(z * 100) / 100));
+}
+
 function CertificateModal({
   items,
   index,
@@ -246,15 +260,61 @@ function CertificateModal({
   onNext: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
+  const pinchRef = useRef<{ dist: number; startZoom: number } | null>(null);
+
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+
   const cert = items[index];
   const total = items.length;
 
   useModalBack(onClose);
 
+  const clampPan = useCallback((nx: number, ny: number, z: number) => {
+    if (z <= 1) return { x: 0, y: 0 };
+    const el = bodyRef.current;
+    if (!el) return { x: nx, y: ny };
+    const maxX = (el.clientWidth * (z - 1)) / 2;
+    const maxY = (el.clientHeight * (z - 1)) / 2;
+    return {
+      x: Math.max(-maxX, Math.min(maxX, nx)),
+      y: Math.max(-maxY, Math.min(maxY, ny)),
+    };
+  }, []);
+
+  const applyZoom = useCallback(
+    (next: number | ((prev: number) => number)) => {
+      setZoom((prev) => {
+        const target = clampZoom(typeof next === "function" ? next(prev) : next);
+        setPan((p) => clampPan(p.x, p.y, target));
+        return target;
+      });
+    },
+    [clampPan],
+  );
+
+  const resetZoom = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const handlePrev = useCallback(() => {
+    resetZoom();
+    onPrev();
+  }, [onPrev, resetZoom]);
+
+  const handleNext = useCallback(() => {
+    resetZoom();
+    onNext();
+  }, [onNext, resetZoom]);
+
   const modalSwipe = useSwipe({
-    onSwipeLeft: total > 1 ? onNext : undefined,
-    onSwipeRight: total > 1 ? onPrev : undefined,
-    onSwipeDown: onClose,
+    onSwipeLeft: zoom === 1 && total > 1 ? handleNext : undefined,
+    onSwipeRight: zoom === 1 && total > 1 ? handlePrev : undefined,
+    onSwipeDown: zoom === 1 ? onClose : undefined,
   });
 
   // Preload neighbouring certificates for instant, flicker-free switching
@@ -275,8 +335,11 @@ function CertificateModal({
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" && total > 1) onNext();
-      else if (e.key === "ArrowLeft" && total > 1) onPrev();
+      else if (e.key === "ArrowRight" && total > 1) handleNext();
+      else if (e.key === "ArrowLeft" && total > 1) handlePrev();
+      else if (e.key === "+" || e.key === "=") applyZoom((z) => z + ZOOM_STEP);
+      else if (e.key === "-" || e.key === "_") applyZoom((z) => z - ZOOM_STEP);
+      else if (e.key === "0") resetZoom();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -284,7 +347,82 @@ function CertificateModal({
       window.removeEventListener("keydown", onKey);
       opener?.focus({ preventScroll: true });
     };
-  }, [onClose, onNext, onPrev, total]);
+  }, [onClose, handleNext, handlePrev, total, applyZoom, resetZoom]);
+
+  const onWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    applyZoom((z) => z + delta);
+  };
+
+  const onDoubleClick = () => {
+    if (zoom > 1) resetZoom();
+    else applyZoom(2);
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (zoom <= 1 || e.pointerType === "touch") return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { startX: e.clientX, startY: e.clientY, origX: pan.x, origY: pan.y };
+    setDragging(true);
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    setPan(clampPan(d.origX + (e.clientX - d.startX), d.origY + (e.clientY - d.startY), zoom));
+  };
+
+  const onPointerUp = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  // Touch pinch-to-zoom & single-finger pan when zoomed
+  const onTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      pinchRef.current = { dist: Math.hypot(dx, dy), startZoom: zoom };
+      dragRef.current = null;
+    } else if (e.touches.length === 1 && zoom > 1) {
+      dragRef.current = {
+        startX: e.touches[0].clientX,
+        startY: e.touches[0].clientY,
+        origX: pan.x,
+        origY: pan.y,
+      };
+      setDragging(true);
+    }
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (e.touches.length === 2 && pinchRef.current) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      const ratio = dist / Math.max(1, pinchRef.current.dist);
+      applyZoom(pinchRef.current.startZoom * ratio);
+    } else if (e.touches.length === 1 && dragRef.current && zoom > 1) {
+      const d = dragRef.current;
+      setPan(
+        clampPan(
+          d.origX + (e.touches[0].clientX - d.startX),
+          d.origY + (e.touches[0].clientY - d.startY),
+          zoom,
+        ),
+      );
+    }
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (e.touches.length < 2) pinchRef.current = null;
+    if (e.touches.length === 0) {
+      dragRef.current = null;
+      setDragging(false);
+    }
+  };
 
   const blockContext = (e: React.MouseEvent) => e.preventDefault();
 
@@ -308,44 +446,106 @@ function CertificateModal({
             </p>
           </div>
 
-          <button
-            ref={closeRef}
-            type="button"
-            className="ce-modal-close"
-            onClick={onClose}
-            aria-label="Close certificate viewer"
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m4 4 8 8M12 4l-8 8" />
-            </svg>
-          </button>
+          <div className="ce-modal-tools">
+            <div className="ce-zoom-group" role="group" aria-label="Zoom controls">
+              <button
+                type="button"
+                className="ce-zoom-btn"
+                onClick={() => applyZoom((z) => z - ZOOM_STEP)}
+                disabled={zoom <= MIN_ZOOM}
+                aria-label="Zoom out"
+                title="Zoom out (-)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 8h9" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="ce-zoom-pct"
+                onClick={resetZoom}
+                disabled={zoom === 1}
+                aria-label="Reset zoom to 100%"
+                title="Reset zoom (0)"
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                className="ce-zoom-btn"
+                onClick={() => applyZoom((z) => z + ZOOM_STEP)}
+                disabled={zoom >= MAX_ZOOM}
+                aria-label="Zoom in"
+                title="Zoom in (+)"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 3.5v9M3.5 8h9" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              ref={closeRef}
+              type="button"
+              className="ce-modal-close"
+              onClick={onClose}
+              aria-label="Close certificate viewer"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="m4 4 8 8M12 4l-8 8" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div className="ce-modal-body" onContextMenu={blockContext}>
+        <div
+          ref={bodyRef}
+          className="ce-modal-body"
+          data-zoomed={zoom > 1}
+          data-dragging={dragging}
+          onContextMenu={blockContext}
+          onWheel={onWheel}
+          onDoubleClick={onDoubleClick}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEnd}
+        >
           <div key={cert.id} className="ce-modal-stage" data-dir={dir}>
-            <Image
-              src={cert.image}
-              alt={`${cert.title} certificate`}
-              fill
-              sizes="(max-width: 1080px) 94vw, 980px"
-              priority
-              unoptimized
-              draggable={false}
-              className="ce-modal-img"
-            />
+            <div
+              className="ce-modal-zoom"
+              data-dragging={dragging}
+              style={{
+                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+              }}
+            >
+              <Image
+                src={cert.image}
+                alt={`${cert.title} certificate`}
+                fill
+                sizes="(max-width: 1080px) 94vw, 980px"
+                priority
+                unoptimized
+                draggable={false}
+                className="ce-modal-img"
+              />
+            </div>
             <span className="ce-modal-shield" aria-hidden="true" />
           </div>
         </div>
 
         {total > 1 && (
           <div className="ce-modal-foot">
-            <button type="button" className="ce-modal-step" onClick={onPrev} aria-label="Previous certificate">
+            <button type="button" className="ce-modal-step" onClick={handlePrev} aria-label="Previous certificate">
               ← Previous
             </button>
             <span className="ce-modal-count">
               {index + 1} / {total}
             </span>
-            <button type="button" className="ce-modal-step" onClick={onNext} aria-label="Next certificate">
+            <button type="button" className="ce-modal-step" onClick={handleNext} aria-label="Next certificate">
               Next →
             </button>
           </div>

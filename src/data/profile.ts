@@ -106,7 +106,11 @@ export type Competition = {
   photos: Photo[];
 };
 
-export type CertificationCategory = "Cloud & Security" | "Networking" | "Web & Programming";
+export type CertificationCategory =
+  | "Cloud & Security"
+  | "Networking"
+  | "Web & Programming"
+  | "Non-Technical & Recognition";
 
 export type Certification = {
   id: string;
@@ -114,7 +118,7 @@ export type Certification = {
   issuer: string;
   shortIssuer: string;
   category: CertificationCategory;
-  kind: "Course" | "Career Path" | "Certification" | "E-Certificate";
+  kind: "Course" | "Career Path" | "Certification" | "E-Certificate" | "Recognition" | "Athletics" | "Leadership";
   issued: string;
   description: string;
   topics: string[];
@@ -1121,6 +1125,58 @@ export const certifications: Certification[] = [
       "Online learning programme by the Department of Computer Science & Engineering (UoM) covering Python syntax, data structures, and problem solving.",
     topics: ["Python Basics", "Data Structures", "Problem Solving"],
     image: "/certificates/uom-python.png",
+  },
+  {
+    id: "fit-expo-2025-chesswiz",
+    title: "FIT Expo 2025 — Hardware Exhibition (ChessWiz)",
+    issuer: "Faculty of Information Technology, University of Moratuwa",
+    shortIssuer: "FIT · UoM",
+    category: "Non-Technical & Recognition",
+    kind: "Recognition",
+    issued: "2025",
+    description:
+      "Certificate of Appreciation signed by the Dean and Director of Undergraduate Studies for actively exhibiting our microcontroller-based automated chess board, ChessWiz.",
+    topics: ["FIT Expo 2025", "ChessWiz", "Hardware Demo"],
+    image: "/certificates/fit-expo-2025-chesswiz.webp",
+  },
+  {
+    id: "slrmun-2025-oc",
+    title: "SLRMUN 2025 — Organizing Committee",
+    issuer: "Rotaract Club of University of Moratuwa",
+    shortIssuer: "Rotaract UoM",
+    category: "Non-Technical & Recognition",
+    kind: "Leadership",
+    issued: "Feb 2025",
+    description:
+      "Certificate of Appreciation recognizing dedication and contribution as an Organizing Committee member for Sri Lanka Rotaract Model United Nations 2025.",
+    topics: ["Event Leadership", "Teamwork", "SLRMUN 2025"],
+    image: "/certificates/slrmun-2025-oc.webp",
+  },
+  {
+    id: "binara-padura-oc",
+    title: "Binara Padura — Organizing Committee",
+    issuer: "Rotaract Club of University of Moratuwa",
+    shortIssuer: "Rotaract UoM",
+    category: "Non-Technical & Recognition",
+    kind: "Leadership",
+    issued: "2024–2025",
+    description:
+      "Letter of Appreciation from the Rotaract Club of University of Moratuwa for serving on the Organizing Committee of project Binara Padura.",
+    topics: ["Organizing Committee", "Community Service", "Rotaract"],
+    image: "/certificates/binara-padura-oc.webp",
+  },
+  {
+    id: "mora-freshers-high-jump-2024",
+    title: "MORA Track & Field Freshers' Meet — 2nd Place (High Jump)",
+    issuer: "Athletics Team, University of Moratuwa",
+    shortIssuer: "MORA Athletics",
+    category: "Non-Technical & Recognition",
+    kind: "Athletics",
+    issued: "Aug 2024",
+    description:
+      "Secured 2nd Place in the High Jump representing the Faculty of IT at the University of Moratuwa Track & Field Freshers' Meet 2024.",
+    topics: ["2nd Place", "High Jump", "University Athletics"],
+    image: "/certificates/mora-freshers-high-jump-2024.webp",
   },
 ];
 
