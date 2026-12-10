@@ -13,11 +13,12 @@ const greatVibes = Great_Vibes({ subsets: ["latin"], weight: ["400"], variable: 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Isuru Adikaram · Full-Stack & Backend Software Engineering Portfolio",
+  title: "Isuru Adikaram | Software Engineer & Portfolio",
   description:
     "Official portfolio of Isuru Adikaram, a 3rd-year IT undergraduate at the University of Moratuwa and Full-Stack Software Engineering Intern focused on Backend Engineering. Explore projects, hackathon wins, and certifications.",
   keywords: [
     "Isuru Adikaram",
+    "Isuru Udara Adikaram",
     "Isuru Adikaram Portfolio",
     "Isuru Adikaram Moratuwa",
     "University of Moratuwa",
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Isuru Adikaram · Developer Portfolio",
+    title: "Isuru Adikaram | Software Engineer & Portfolio",
     description:
       "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa. Projects, competitions, and certifications.",
     url: SITE_URL,
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Isuru Adikaram · Developer Portfolio",
+    title: "Isuru Adikaram | Software Engineer & Portfolio",
     description:
       "Full-Stack Software Engineering Intern focused on Backend Engineering at the University of Moratuwa.",
     images: ["/og-image.png"],
@@ -79,8 +80,14 @@ const personJsonLd = {
   "@graph": [
     {
       "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
       name: profile.name,
+      alternateName: "Isuru Udara Adikaram",
       url: SITE_URL,
+      image: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/images/isuru-portrait.webp`,
+      },
       jobTitle: "Full-Stack Software Engineering Intern (Backend-Focused)",
       alumniOf: {
         "@type": "CollegeOrUniversity",
@@ -107,9 +114,11 @@ const personJsonLd = {
     },
     {
       "@type": "WebSite",
-      name: "Isuru Adikaram · Portfolio",
+      "@id": `${SITE_URL}/#website`,
+      name: "Isuru Adikaram",
       url: SITE_URL,
-      author: { "@type": "Person", name: profile.name },
+      author: { "@id": `${SITE_URL}/#person` },
+      about: { "@id": `${SITE_URL}/#person` },
     },
   ],
 };
