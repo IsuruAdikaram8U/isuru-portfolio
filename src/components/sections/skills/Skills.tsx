@@ -70,7 +70,7 @@ export default function Skills() {
 
   return (
     <section id="skills" className="sk" aria-labelledby="skills-title">
-      <SectionHeader id="skills" title="What I build with" sub="The technologies from my CV, in six groups." />
+      <SectionHeader id="skills" title="What I build with" sub="Languages, frameworks, and tools I use to build and ship software." />
 
       <div className="sk-map" ref={ref} data-in={inView}>
         {/* circuit traces from the hub to each card */}
