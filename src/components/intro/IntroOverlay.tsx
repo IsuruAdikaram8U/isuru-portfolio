@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOS } from "@/store/useOS";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useNewYearDay } from "@/lib/holiday";
 import BinaryPhoto from "./BinaryPhoto";
+import NewYearCurtain from "./NewYearCurtain";
 import TechField from "./TechField";
 import "./intro.css";
 
@@ -16,6 +18,9 @@ const EXIT_MS = 1000; // slide-away time
  */
 export default function IntroOverlay() {
   const introOpen = useOS((st) => st.introOpen);
+  const reduce = useReducedMotion();
+  const isNewYear = useNewYearDay();
+  const [newYearDone, setNewYearDone] = useState(false);
 
   // load the saved mode / theme from localStorage (after hydration, see useOS.ts)
   useEffect(() => {
@@ -27,8 +32,28 @@ export default function IntroOverlay() {
     window.scrollTo(0, 0);
   }, []);
 
-  // Mounted fresh every time the intro opens, so "Replay intro" starts clean.
-  return introOpen ? <IntroScreen /> : null;
+  // Keep background page locked with zero scrollbar while either New Year curtain or welcome intro is open
+  useEffect(() => {
+    if (!introOpen) return;
+    const html = document.documentElement;
+    const body = document.body;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = "";
+      body.style.overflow = "";
+    };
+  }, [introOpen]);
+
+  if (!introOpen) return null;
+
+  if (isNewYear && !newYearDone) {
+    return <NewYearCurtain reduce={reduce} onDone={() => setNewYearDone(true)} />;
+  }
+
+  // Mounted fresh after the New Year curtain finishes (or immediately on other days),
+  // so the binary portrait decode sweep always starts cleanly from frame 0.
+  return <IntroScreen />;
 }
 
 const QUIET_MS = 260; // a gap this long means the scroll gesture has really ended
@@ -86,15 +111,6 @@ function IntroScreen() {
       reduce ? 0 : EXIT_MS,
     );
   }, [closeIntro, reduce]);
-
-  // the page behind can't scroll while the intro is on screen (also while it slides away)
-  useEffect(() => {
-    const el = document.documentElement;
-    el.style.overflow = "hidden";
-    return () => {
-      el.style.overflow = "";
-    };
-  }, []);
 
   // Enter, ↓, Page Down, Space or Esc also go in
   useEffect(() => {
