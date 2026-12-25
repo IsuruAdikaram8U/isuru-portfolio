@@ -85,6 +85,12 @@ html {
   background: var(--bg);
 }
 
+/* Lock viewport scrollbar from SSR first paint while intro or New Year curtain is present (zero refresh flash) */
+html:has(.ios-os, .ny-curtain),
+body:has(.ios-os, .ny-curtain) {
+  overflow: hidden;
+}
+
 /* Sleek, thin, theme-matched custom scrollbar (Chrome, Edge, Safari) */
 ::-webkit-scrollbar {
   width: 12px;
